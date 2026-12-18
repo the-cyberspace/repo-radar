@@ -1,9 +1,18 @@
 # Changelog
 
+## 0.2.0 (2026-12-18)
+
+- Renamed from *Notifier for GitHub* to **Repo Radar**: the domain is now `repo_radar`, the bus event
+  `repo_radar_event`, the blueprint lives in `blueprints/automation/repo_radar/` and the repository is
+  `the-cyberspace/repo-radar`. An entry of the old name must be removed and added again.
+- A classic token needs only the `notifications` scope; `read:user` is not used. The setup now tells you when a
+  classic token cannot read the notification inbox (and lets you continue without it or enter another token), and
+  shows a clear error when GitHub refuses a query for a missing scope.
+
 ## 0.1.0 (2026-12-18)
 
 - First version: event entities per category (stars, forks, watchers, followers, issues, pull requests,
   discussions, your issues and pull requests elsewhere, notifications, releases, workflows, security alerts,
-  repositories, people you follow), the `notifier_for_github_event` bus event, sensors, a silent baseline,
+  repositories, people you follow), the `repo_radar_event` bus event, sensors, a silent baseline,
   conditional requests, options per category, reauthentication and reconfiguration, diagnostics, English and
   Dutch, and a blueprint for phone notifications.

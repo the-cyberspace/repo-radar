@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Een GitHub-account koppelen",
-        "description": "Maak een persoonlijk toegangstoken aan via {token_url}. Een **klassiek** token met de scopes `notifications`, `read:user` en `repo` (privé-repository's) geeft alles; zonder `repo` worden alleen openbare repository's gelezen. Een **fijnmazig** token (alleen lezen: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen.",
+        "description": "Maak een persoonlijk toegangstoken aan via {token_url}. Een **klassiek** token met alleen de scope `notifications` is genoeg voor je account, je openbare repository's en de meldingen-inbox, en kan verder niets wijzigen. Voeg `repo` alleen toe als je ook privé-repository's en beveiligingswaarschuwingen wilt: GitHub heeft geen alleen-lezen-variant van `repo`, dus daarmee mag het token ook schrijven. Een **fijnmazig** token (alleen lezen: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen.",
         "data": {
           "token": "Persoonlijk toegangstoken"
         },
@@ -30,11 +30,20 @@
         "data_description": {
           "token": "Wordt alleen in Home Assistant bewaard en alleen gebruikt om te lezen."
         }
+      },
+      "missing_scopes": {
+        "title": "Token zonder toegang tot meldingen",
+        "description": "Dit klassieke token heeft de scopes {scopes}. Zonder `notifications` laat GitHub het de meldingen-inbox (vermeldingen, beoordelingsverzoeken) niet lezen, dus de entiteiten *Meldingen* worden niet aangemaakt. De rest werkt voor je openbare repository's. Pas het token aan via {token_url} en vink `notifications` aan, of ga verder zonder inbox.",
+        "menu_options": {
+          "accept_scopes": "Verder zonder meldingen-inbox",
+          "new_token": "Een ander token invoeren"
+        }
       }
     },
     "error": {
       "invalid_auth": "GitHub weigert het token.",
-      "cannot_connect": "GitHub is niet bereikbaar."
+      "cannot_connect": "GitHub is niet bereikbaar.",
+      "missing_scopes": "GitHub meldt dat het token een scope mist om je repository's te lezen. Gebruik een klassiek token met minstens `notifications`, of een fijnmazig token met leestoegang tot de repository's."
     },
     "abort": {
       "already_configured": "Dit account is al ingesteld.",

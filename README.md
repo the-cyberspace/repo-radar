@@ -1,24 +1,26 @@
-# Notifier for GitHub
+# Repo Radar
+
+Activity notifications for your GitHub account in Home Assistant.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="custom_components/notifier_for_github/brand/dark_icon.png">
-  <img src="custom_components/notifier_for_github/brand/icon.png" alt="Notifier for GitHub icon: a bell with a notification dot" width="96">
+  <source media="(prefers-color-scheme: dark)" srcset="custom_components/repo_radar/brand/dark_icon.png">
+  <img src="custom_components/repo_radar/brand/icon.png" alt="Repo Radar icon: a bell with a notification dot" width="96">
 </picture>
 
-[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-custom%20repository-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=notifier-for-github&category=integration)
-[![Latest release](https://img.shields.io/github/v/release/the-cyberspace/notifier-for-github?label=release)](https://github.com/the-cyberspace/notifier-for-github/releases/latest)
-[![Minimum Home Assistant version (from hacs.json)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthe-cyberspace%2Fnotifier-for-github%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&prefix=%E2%89%A5%20&color=41BDF5&logo=homeassistant&logoColor=white)](https://github.com/the-cyberspace/notifier-for-github/blob/main/hacs.json)
-[![Validate workflow status](https://img.shields.io/github/actions/workflow/status/the-cyberspace/notifier-for-github/validate.yml?branch=main&label=validate)](https://github.com/the-cyberspace/notifier-for-github/actions/workflows/validate.yml)
-[![Licence](https://img.shields.io/github/license/the-cyberspace/notifier-for-github?label=licence)](https://github.com/the-cyberspace/notifier-for-github/blob/main/LICENSE)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-custom%20repository-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=repo-radar&category=integration)
+[![Latest release](https://img.shields.io/github/v/release/the-cyberspace/repo-radar?label=release)](https://github.com/the-cyberspace/repo-radar/releases/latest)
+[![Minimum Home Assistant version (from hacs.json)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthe-cyberspace%2Frepo-radar%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&prefix=%E2%89%A5%20&color=41BDF5&logo=homeassistant&logoColor=white)](https://github.com/the-cyberspace/repo-radar/blob/main/hacs.json)
+[![Validate workflow status](https://img.shields.io/github/actions/workflow/status/the-cyberspace/repo-radar/validate.yml?branch=main&label=validate)](https://github.com/the-cyberspace/repo-radar/actions/workflows/validate.yml)
+[![Licence](https://img.shields.io/github/license/the-cyberspace/repo-radar?label=licence)](https://github.com/the-cyberspace/repo-radar/blob/main/LICENSE)
 
-[![GitHub stars](https://img.shields.io/github/stars/the-cyberspace/notifier-for-github?style=flat&label=stars)](https://github.com/the-cyberspace/notifier-for-github/stargazers)
-[![Downloads of all releases](https://img.shields.io/github/downloads/the-cyberspace/notifier-for-github/total?label=downloads)](https://github.com/the-cyberspace/notifier-for-github/releases)
-[![Last commit](https://img.shields.io/github/last-commit/the-cyberspace/notifier-for-github?label=last%20commit)](https://github.com/the-cyberspace/notifier-for-github/commits/main)
-[![Open issues](https://img.shields.io/github/issues/the-cyberspace/notifier-for-github?label=open%20issues)](https://github.com/the-cyberspace/notifier-for-github/issues)
+[![GitHub stars](https://img.shields.io/github/stars/the-cyberspace/repo-radar?style=flat&label=stars)](https://github.com/the-cyberspace/repo-radar/stargazers)
+[![Downloads of all releases](https://img.shields.io/github/downloads/the-cyberspace/repo-radar/total?label=downloads)](https://github.com/the-cyberspace/repo-radar/releases)
+[![Last commit](https://img.shields.io/github/last-commit/the-cyberspace/repo-radar?label=last%20commit)](https://github.com/the-cyberspace/repo-radar/commits/main)
+[![Open issues](https://img.shields.io/github/issues/the-cyberspace/repo-radar?label=open%20issues)](https://github.com/the-cyberspace/repo-radar/issues)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-  <img alt="A Home Assistant dashboard with the Notifier for GitHub sensors (stars, followers, watchers, unread notifications, open issues and pull requests, my open issues and pull requests elsewhere, failing workflows) and a logbook of the latest activity: a new star, a merged pull request in another repository and a mention" src="docs/images/dashboard-light.png">
+  <img alt="A Home Assistant dashboard with the Repo Radar sensors (stars, followers, watchers, unread notifications, open issues and pull requests, my open issues and pull requests elsewhere, failing workflows) and a logbook of the latest activity: a new star, a merged pull request in another repository and a mention" src="docs/images/dashboard-light.png">
 </picture>
 
 *Example dashboard with the built-in entities and logbook cards, in a test installation. Account, repository and
@@ -41,54 +43,75 @@ Screenshots from a clean Home Assistant 2026.12 test instance (example account a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/integration-page-dark.png">
-  <img alt="The Notifier for GitHub device page in Home Assistant: the sensors (failing workflows, followers, forks, last activity, open issues and pull requests, security alerts, repositories, stars, unread notifications, watchers) and the activity of the event entities" src="docs/images/integration-page-light.png">
+  <img alt="The Repo Radar device page in Home Assistant: the sensors (failing workflows, followers, forks, last activity, open issues and pull requests, security alerts, repositories, stars, unread notifications, watchers) and the activity of the event entities" src="docs/images/integration-page-light.png">
 </picture>
 
 ## Installation
 
-[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=notifier-for-github&category=integration)
-[![Open your Home Assistant instance and start setting up this integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=notifier_for_github)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=repo-radar&category=integration)
+[![Open your Home Assistant instance and start setting up this integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=repo_radar)
 
 ### Home Assistant Marketplace
 
 1. Open **Settings → Marketplace** and select **Add from link** (top right), paste
-   `https://github.com/the-cyberspace/notifier-for-github` and select **Add**. The type is detected automatically.
+   `https://github.com/the-cyberspace/repo-radar` and select **Add**. The type is detected automatically.
    Adding from a link asks you to connect a GitHub account to the Marketplace first (you enter a one-time code on
    GitHub). The first time you open the Marketplace, it asks you to confirm that you understand the risks of
    community content.
-2. Install **Notifier for GitHub** and restart Home Assistant.
+2. Install **Repo Radar** and restart Home Assistant.
 
 ### Manual
 
-1. Copy `custom_components/notifier_for_github` from the [latest release](https://github.com/the-cyberspace/notifier-for-github/releases)
-   to `<config>/custom_components/notifier_for_github`.
+1. Copy `custom_components/repo_radar` from the [latest release](https://github.com/the-cyberspace/repo-radar/releases)
+   to `<config>/custom_components/repo_radar`.
 2. Restart Home Assistant.
 
 Requires Home Assistant 2026.12 or newer.
 
 ## Setup
 
-**Settings → Devices & services → Add integration → Notifier for GitHub**, then paste a personal access token. The
+**Settings → Devices & services → Add integration → Repo Radar**, then paste a personal access token. The
 entry is named after your GitHub login; you can add more accounts, each with its own token. YAML configuration is not
 supported.
 
 ### Token
 
-Create the token at **GitHub → Settings → Developer settings → Personal access tokens**. The integration only reads.
+Create the token at **GitHub → Settings → Developer settings → Personal access tokens**. The integration only reads,
+so give the token as little as possible.
 
-| Token | Gives | Scopes / permissions |
-| --- | --- | --- |
-| **Classic** (recommended) | everything, including the notification inbox | `notifications`, `read:user`; add `repo` to include private repositories and their security alerts (classic tokens have no read-only variant of `repo`) |
-| **Fine-grained** | everything except the notification inbox | Repository access: all repositories (or the ones to watch); read-only: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts. Account: Followers (read). |
+**Recommended: a classic token with only the `notifications` scope.** That is the smallest token that reads
+everything except private repositories and security alerts. `read:user` and `read:org` are not needed: the
+integration reads your public profile, your followers and the repositories you own, and none of that needs a scope.
 
-GitHub does not let fine-grained tokens read the notification inbox
-([docs](https://docs.github.com/en/rest/activity/notifications)); with such a token the *Notifications* entities are
-not created. Missing permissions for workflows or security alerts are skipped quietly. Give the token an expiry date;
-when it expires Home Assistant asks for a new one (**reauthentication**). **⋮ → Reconfigure** replaces it earlier.
+| What you get | classic, no scope | classic, `notifications` (recommended) | classic, `notifications` + `repo` | fine-grained, read-only |
+| --- | --- | --- | --- | --- |
+| Stars, forks, watchers, followers, people you follow | ✓ public repositories | ✓ public repositories | ✓ all repositories | ✓ selected repositories |
+| Issues, pull requests, discussions, releases, repositories | ✓ public | ✓ public | ✓ all | ✓ selected |
+| Your issues and pull requests in other projects | ✓ public projects | ✓ public projects | ✓ including private projects | ✓ public and selected |
+| Failing workflows | ✓ public | ✓ public | ✓ all | ✓ with *Actions: read* |
+| Notification inbox (mentions, review requests …) | – | ✓ | ✓ | – (GitHub does not allow it) |
+| Security alerts (Dependabot, code scanning, secret scanning) | – | – | ✓ | ✓ with the three *alerts: read* permissions |
+| Private repositories | – | – | ✓ | ✓ selected |
+| Can the token change anything? | no | only notification read-state and subscriptions | **yes: full write access to all your repositories** | no |
+
+- `notifications` lets a token read your notifications and mark them as read or change subscriptions; it gives no
+  access to code, issues or settings. The integration only reads the inbox.
+- Security alerts and private repositories need `repo`: GitHub has no read-only variant of `repo` (and the
+  alternatives `security_events` and `public_repo` also allow writing). Add it only if you accept that; a
+  fine-grained token is the read-only way to get them, without the notification inbox.
+- A **fine-grained** token: Repository access *all repositories* (or the ones to watch); read-only permissions
+  Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning
+  alerts; Account permission Followers (read). GitHub does not let fine-grained tokens read the notification inbox
+  ([docs](https://docs.github.com/en/rest/activity/notifications)), so the *Notifications* entities are not created.
+
+When a classic token has neither `notifications` nor `repo`, the setup says so and lets you continue without the
+inbox or enter another token. Missing permissions for workflows or security alerts are skipped quietly. Give the
+token an expiry date; when it expires Home Assistant asks for a new one (**reauthentication**). **⋮ →
+Reconfigure** replaces it earlier.
 
 ### Options
 
-**Settings → Devices & services → Notifier for GitHub → Configure.**
+**Settings → Devices & services → Repo Radar → Configure.**
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -127,7 +150,7 @@ GitHub) and `summary`, a ready-made line in the language of Home Assistant such 
 `tag`, `severity`, `package`, `reason`, `conclusion`, …). Your own actions (your own comment, your own star) are never
 reported.
 
-The same data is also fired on the event bus as `notifier_for_github_event`, with `event_type`, `account` and
+The same data is also fired on the event bus as `repo_radar_event`, with `event_type`, `account` and
 `config_entry_id` added.
 
 ### Sensors
@@ -148,9 +171,9 @@ The same data is also fired on the event bus as `notifier_for_github_event`, wit
 
 ## Notifications on your phone
 
-[![Open your Home Assistant instance and show the blueprint import dialog with this blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fthe-cyberspace%2Fnotifier-for-github%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fnotifier_for_github%2Fnotify_mobile_app.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog with this blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fthe-cyberspace%2Frepo-radar%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Frepo_radar%2Fnotify_mobile_app.yaml)
 
-The blueprint [`notify_mobile_app.yaml`](blueprints/automation/notifier_for_github/notify_mobile_app.yaml) sends
+The blueprint [`notify_mobile_app.yaml`](blueprints/automation/repo_radar/notify_mobile_app.yaml) sends
 the summary of every new activity of the event entities you pick to a phone with the Companion app. Tapping it
 opens the page on GitHub. Optionally limit it to some event types, for example `star_added, merged, mention`.
 
@@ -177,7 +200,7 @@ Or listen to the bus event for all categories at once:
 ```yaml
 triggers:
   - trigger: event
-    event_type: notifier_for_github_event
+    event_type: repo_radar_event
     event_data:
       category: stars
 actions:
@@ -208,7 +231,7 @@ actions:
   security alerts. With about 25 repositories a poll makes about 60 requests, of which almost all are answered
   with *304 Not Modified* and do not count against the limit of 5000 requests per hour. The notifications endpoint is
   asked no more often than its `X-Poll-Interval` header allows.
-- The baseline is stored in `.storage/notifier_for_github.<entry id>`, so a restart does not report old news again.
+- The baseline is stored in `.storage/repo_radar.<entry id>`, so a restart does not report old news again.
   Feed events older than 24 hours are never reported, and at most 25 events per category per poll (a long
   downtime never floods your phone).
 - When fewer than 300 requests are left, the per-repository parts are skipped until the limit resets (the *API
@@ -220,7 +243,7 @@ actions:
 There are several GitHub integrations for Home Assistant. They are good at different things; pick what fits.
 Compared on 18 December 2026, from their documentation:
 
-| | [GitHub](https://www.home-assistant.io/integrations/github/) (built in) | [GitHub Inbox](https://github.com/heidrickla/ha-github-inbox) | [GitHub Pulse](https://github.com/JtheGunner/ha-github-pulse) | [HOLM GitHub](https://github.com/kaaribou/github-holm) | **Notifier for GitHub** |
+| | [GitHub](https://www.home-assistant.io/integrations/github/) (built in) | [GitHub Inbox](https://github.com/heidrickla/ha-github-inbox) | [GitHub Pulse](https://github.com/JtheGunner/ha-github-pulse) | [HOLM GitHub](https://github.com/kaaribou/github-holm) | **Repo Radar** |
 | --- | --- | --- | --- | --- | --- |
 | Scope | repositories you pick | repositories where you install a GitHub App | your account and repositories you add | all repositories of the account | your account, all your repositories and your activity elsewhere |
 | How it gets data | polling (sign-in with GitHub) | webhook (needs Home Assistant Cloud or an external URL) | polling (token) | polling (token) | polling (token), no external URL |
@@ -238,7 +261,7 @@ Compared on 18 December 2026, from their documentation:
 ## Privacy and data use
 
 - The token is stored in the config entry and only sent to `api.github.com`. Requests carry the User-Agent
-  `HomeAssistant-AccountNotifier/<version> HomeAssistant`. Nothing is sent anywhere else; there is no telemetry.
+  `HomeAssistant-RepoRadar/<version> HomeAssistant`. Nothing is sent anywhere else; there is no telemetry.
 - The baseline in `.storage` holds the logins of your followers and of the people watching your repositories, ids
   of events and notification threads and the state of your own issues and pull requests elsewhere. It is removed
   with the entry.
@@ -260,17 +283,20 @@ Compared on 18 December 2026, from their documentation:
 ## Troubleshooting
 
 - **"The token was rejected by GitHub"**: the token is wrong, expired or revoked. Create a new one.
-- **No notification entities**: the token is fine-grained; GitHub only allows classic tokens there.
+- **"GitHub says the token lacks a scope …"**: GitHub refused to read your repositories with this token. Use a
+  classic token with `notifications`, or a fine-grained token with read access to the repositories.
+- **No notification entities**: the token is fine-grained, or a classic token without `notifications`. Add the
+  scope on GitHub (the token itself stays the same) and reload the entry.
 - **Security alerts stay at 0**: the token needs *Dependabot alerts / Code scanning alerts / Secret scanning alerts:
   read* (fine-grained) or `repo` (classic), and the features must be enabled in the repository.
 - **Nothing happens**: the first two polls are a silent baseline. Check the *Last activity* sensor and the
   *API requests left* sensor (`skipped` attribute).
-- Diagnostics: **Settings → Devices & services → Notifier for GitHub → ⋮ → Download diagnostics**.
+- Diagnostics: **Settings → Devices & services → Repo Radar → ⋮ → Download diagnostics**.
 
 ## Removal
 
-Settings → Devices & services → Notifier for GitHub → ⋮ → **Delete**. This also removes the stored baseline. Then
-uninstall it in the Marketplace (or delete `custom_components/notifier_for_github`) and restart Home Assistant.
+Settings → Devices & services → Repo Radar → ⋮ → **Delete**. This also removes the stored baseline. Then
+uninstall it in the Marketplace (or delete `custom_components/repo_radar`) and restart Home Assistant.
 Revoke the token on GitHub if you no longer need it.
 
 ## Languages
@@ -278,13 +304,13 @@ Revoke the token on GitHub if you no longer need it.
 The setup, options, entity names, event types, summaries and errors are available in **English** and **Dutch
 (Nederlands)**. Home Assistant picks the language of your user profile; other languages fall back to English.
 
-Translations are welcome: copy `custom_components/notifier_for_github/translations/en.json` to
+Translations are welcome: copy `custom_components/repo_radar/translations/en.json` to
 `<language code>.json`, translate the values (keep keys and placeholders such as `{account}`) and open a pull
 request. `tests/test_init.py` checks the keys and placeholders.
 
 ## Nederlands
 
-Notifier for GitHub maakt van alles wat er rond je GitHub-account gebeurt een gebeurtenis in Home Assistant: wie je
+Repo Radar maakt van alles wat er rond je GitHub-account gebeurt een gebeurtenis in Home Assistant: wie je
 repository's een ster geeft of forkt, nieuwe volgers, issues, pull requests, discussies en reacties van anderen, wat
 er met je eigen pull requests en issues in andere projecten gebeurt (samengevoegd, gesloten, label, beoordeling), je
 meldingen-inbox (vermeldingen, beoordelingsverzoeken), releases, mislukte workflows en beveiligingswaarschuwingen.
@@ -292,7 +318,7 @@ Elke categorie heeft een eigen gebeurtenisentiteit met repository, persoon, tite
 sterren, volgers en open issues. Het werkt met een persoonlijk toegangstoken en ophalen (polling): geen webhook,
 geen externe URL. De eerste keer ophalen is een stille nulmeting. Met de meegeleverde blueprint stuur je elke
 gebeurtenis naar je telefoon. Installeren via **Instellingen → Marketplace** (of handmatig), daarna **Instellingen →
-Apparaten & diensten → Integratie toevoegen → Notifier for GitHub**. Alle schermen zijn in het Nederlands vertaald.
+Apparaten & diensten → Integratie toevoegen → Repo Radar**. Alle schermen zijn in het Nederlands vertaald.
 
 ## Development
 

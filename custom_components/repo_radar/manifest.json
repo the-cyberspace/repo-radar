@@ -1,0 +1,13 @@
+{
+  "domain": "repo_radar",
+  "name": "Repo Radar",
+  "codeowners": ["@the-cyberspace"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/the-cyberspace/repo-radar",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/the-cyberspace/repo-radar/issues",
+  "requirements": [],
+  "version": "0.2.0"
+}

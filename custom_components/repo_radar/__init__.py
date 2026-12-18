@@ -1,4 +1,4 @@
-"""Notifier for GitHub: activity on your account as events and sensors."""
+"""Repo Radar: activity on your account as events and sensors."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from .const import (
     STORAGE_VERSION,
     USER_AGENT_NAME,
 )
-from .coordinator import NotifierConfigEntry, NotifierCoordinator
+from .coordinator import RepoRadarConfigEntry, RepoRadarCoordinator
 
 PLATFORMS: list[Platform] = [Platform.EVENT, Platform.SENSOR]
 
@@ -40,14 +40,14 @@ async def async_user_agent(hass: HomeAssistant) -> str:
     return f"{USER_AGENT_NAME}/{integration.version} HomeAssistant"
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: NotifierConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: RepoRadarConfigEntry) -> bool:
     """Set up an account from a config entry."""
     client = GitHubClient(
         async_get_clientsession(hass),
         entry.data[CONF_TOKEN],
         await async_user_agent(hass),
     )
-    coordinator = NotifierCoordinator(hass, entry, client)
+    coordinator = RepoRadarCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     _async_remove_disabled(hass, entry, coordinator)
@@ -57,7 +57,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NotifierConfigEntry) -> 
 
 
 def _async_remove_disabled(
-    hass: HomeAssistant, entry: NotifierConfigEntry, coordinator: NotifierCoordinator
+    hass: HomeAssistant, entry: RepoRadarConfigEntry, coordinator: RepoRadarCoordinator
 ) -> None:
     """Remove entities of categories that were switched off in the options."""
     enabled = coordinator.options.categories
@@ -71,17 +71,17 @@ def _async_remove_disabled(
 
 
 async def _async_update_listener(
-    hass: HomeAssistant, entry: NotifierConfigEntry
+    hass: HomeAssistant, entry: RepoRadarConfigEntry
 ) -> None:
     """Reload after the options changed."""
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: NotifierConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: RepoRadarConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
-async def async_remove_entry(hass: HomeAssistant, entry: NotifierConfigEntry) -> None:
+async def async_remove_entry(hass: HomeAssistant, entry: RepoRadarConfigEntry) -> None:
     """Remove the stored baseline of this entry."""
     await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()

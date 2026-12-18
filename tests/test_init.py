@@ -16,16 +16,16 @@ from pytest_homeassistant_custom_component.components.diagnostics import (
 )
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
-from custom_components.notifier_for_github.api import (
+from custom_components.repo_radar.api import (
     GitHubAuthError,
     GitHubError,
     GitHubRateLimitError,
 )
-from custom_components.notifier_for_github.coordinator import parse_milestones, summary
+from custom_components.repo_radar.coordinator import parse_milestones, summary
 
 from .conftest import TOKEN, FakeClient, Scenario
 
-COMP = Path(__file__).parent.parent / "custom_components" / "notifier_for_github"
+COMP = Path(__file__).parent.parent / "custom_components" / "repo_radar"
 
 
 async def test_auth_error_starts_reauth(
@@ -99,7 +99,7 @@ async def test_unload_and_remove(
     """Unloading works and removing the entry deletes the stored state."""
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    key = f"notifier_for_github.{entry.entry_id}"
+    key = f"repo_radar.{entry.entry_id}"
     assert key in hass_storage
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
@@ -144,7 +144,7 @@ def test_translations() -> None:
 
 def test_event_types_translated() -> None:
     """Every event type of every category has a name."""
-    from custom_components.notifier_for_github.const import EVENT_TYPES  # noqa: PLC0415
+    from custom_components.repo_radar.const import EVENT_TYPES  # noqa: PLC0415
 
     events = json.loads((COMP / "strings.json").read_text())["entity"]["event"]
     for category, kinds in EVENT_TYPES.items():

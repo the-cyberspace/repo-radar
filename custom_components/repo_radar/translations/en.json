@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect a GitHub account",
-        "description": "Create a personal access token at {token_url}. A **classic** token with the scopes `notifications`, `read:user` and `repo` (private repositories) gives everything; without `repo` only public repositories are read. A **fine-grained** token (read-only: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) works too, but GitHub does not allow fine-grained tokens to read the notification inbox.",
+        "description": "Create a personal access token at {token_url}. A **classic** token with only the scope `notifications` is enough for your account, your public repositories and the notification inbox, and cannot change anything else. Add `repo` only if you also want private repositories and security alerts: GitHub has no read-only variant of `repo`, so it also allows writing. A **fine-grained** token (read-only: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) works too, but GitHub does not allow fine-grained tokens to read the notification inbox.",
         "data": {
           "token": "Personal access token"
         },
@@ -30,11 +30,20 @@
         "data_description": {
           "token": "Stored in Home Assistant only and used read-only."
         }
+      },
+      "missing_scopes": {
+        "title": "Token without access to notifications",
+        "description": "This classic token has the scopes {scopes}. Without `notifications` GitHub does not let it read the notification inbox (mentions, review requests), so the *Notifications* entities are not created. Everything else works for your public repositories. Edit the token at {token_url} and tick `notifications`, or continue without the inbox.",
+        "menu_options": {
+          "accept_scopes": "Continue without the notification inbox",
+          "new_token": "Enter another token"
+        }
       }
     },
     "error": {
       "invalid_auth": "The token was rejected by GitHub.",
-      "cannot_connect": "Could not reach GitHub."
+      "cannot_connect": "Could not reach GitHub.",
+      "missing_scopes": "GitHub says the token lacks a scope needed to read your repositories. Use a classic token with at least `notifications`, or a fine-grained token with read access to the repositories."
     },
     "abort": {
       "already_configured": "This account is already set up.",

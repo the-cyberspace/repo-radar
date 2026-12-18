@@ -7,16 +7,16 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import CAT_NOTIFICATIONS, CATEGORIES, EVENT_TYPES
-from .coordinator import NotifierConfigEntry, NotifierCoordinator
-from .entity import NotifierEntity
+from .coordinator import RepoRadarConfigEntry, RepoRadarCoordinator
+from .entity import RepoRadarEntity
 
 PARALLEL_UPDATES = 0
 
 
-class ActivityEvent(NotifierEntity, EventEntity):
+class ActivityEvent(RepoRadarEntity, EventEntity):
     """Fires for every new activity of one category."""
 
-    def __init__(self, coordinator: NotifierCoordinator, category: str) -> None:
+    def __init__(self, coordinator: RepoRadarCoordinator, category: str) -> None:
         """Initialise the event entity."""
         super().__init__(coordinator, category)
         self.category = category
@@ -49,7 +49,7 @@ class ActivityEvent(NotifierEntity, EventEntity):
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: NotifierConfigEntry,
+    entry: RepoRadarConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up one event entity per enabled category."""

@@ -18,7 +18,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-COMP = ROOT / "custom_components" / "notifier_for_github"
+COMP = ROOT / "custom_components" / "repo_radar"
 PUBLISHED = [
     *COMP.rglob("*.py"),
     *COMP.rglob("*.json"),
@@ -39,8 +39,8 @@ ALLOWED_EMAILS: set[str] = set()
 IMAGE_SUFFIXES = (".png", ".jpg", ".svg")
 TRADEMARK = "GitHub is a trademark of GitHub, Inc."
 ATTRIBUTION = {
-    ROOT / "README.md": [TRADEMARK, "not affiliated with", "Notifier for GitHub"],
-    COMP / "manifest.json": ["Notifier for GitHub"],
+    ROOT / "README.md": [TRADEMARK, "not affiliated with", "Repo Radar"],
+    COMP / "manifest.json": ["Repo Radar"],
 }
 
 

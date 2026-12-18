@@ -35,6 +35,10 @@ class GitHubPermissionError(GitHubError):
     """The token may not read this resource (403 without rate limit, 404)."""
 
 
+class GitHubScopeError(GitHubError):
+    """The token lacks an OAuth scope GitHub requires for a query."""
+
+
 class GitHubRateLimitError(GitHubError):
     """A primary or secondary rate limit was hit."""
 
@@ -222,6 +226,8 @@ class GitHubClient:
             kinds = {str(e.get("type", "")) for e in errors}
             if "RATE_LIMITED" in kinds:
                 raise GitHubRateLimitError(60.0)
+            if "INSUFFICIENT_SCOPES" in kinds:
+                raise GitHubScopeError("token lacks a required scope")
             raise GitHubError(f"GraphQL error: {', '.join(sorted(kinds)) or 'unknown'}")
         data = body.get("data") or {}
         if errors:

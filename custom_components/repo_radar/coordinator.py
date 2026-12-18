@@ -1,4 +1,4 @@
-"""Coordinator for Notifier for GitHub."""
+"""Coordinator for Repo Radar."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 FULL_POLL_DELAY = 20  # seconds after setup
 
-type NotifierConfigEntry = ConfigEntry[NotifierCoordinator]
+type RepoRadarConfigEntry = ConfigEntry[RepoRadarCoordinator]
 
 
 def parse_milestones(text: str) -> tuple[int, ...]:
@@ -46,7 +46,7 @@ def parse_milestones(text: str) -> tuple[int, ...]:
 
 
 @dataclass
-class NotifierData:
+class RepoRadarData:
     """What the entities show."""
 
     poll: int
@@ -55,13 +55,13 @@ class NotifierData:
     last_activity: datetime | None = None
 
 
-class NotifierCoordinator(DataUpdateCoordinator[NotifierData]):
+class RepoRadarCoordinator(DataUpdateCoordinator[RepoRadarData]):
     """Poll one GitHub account."""
 
-    config_entry: NotifierConfigEntry
+    config_entry: RepoRadarConfigEntry
 
     def __init__(
-        self, hass: HomeAssistant, entry: NotifierConfigEntry, client: GitHubClient
+        self, hass: HomeAssistant, entry: RepoRadarConfigEntry, client: GitHubClient
     ) -> None:
         """Initialise the coordinator."""
         minutes = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
@@ -104,7 +104,7 @@ class NotifierCoordinator(DataUpdateCoordinator[NotifierData]):
                 str(stored.get("last_activity") or "")
             )
 
-    async def _async_update_data(self) -> NotifierData:
+    async def _async_update_data(self) -> RepoRadarData:
         """Poll GitHub once."""
         try:
             snapshot, activities = await self.collector.poll(
@@ -137,7 +137,7 @@ class NotifierCoordinator(DataUpdateCoordinator[NotifierData]):
         self._poll += 1
         out = await self._publish(activities)
         await self.store.async_save(self.collector.state)
-        return NotifierData(self._poll, snapshot, out, self._last_activity)
+        return RepoRadarData(self._poll, snapshot, out, self._last_activity)
 
     async def _async_full_poll(self, _now: datetime) -> None:
         self._unsub_full = None

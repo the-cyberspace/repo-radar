@@ -1,5 +1,5 @@
 {
-  "name": "Notifier for GitHub",
+  "name": "Repo Radar",
   "render_readme": true,
   "homeassistant": "2026.12.0"
 }

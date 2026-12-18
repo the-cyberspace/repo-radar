@@ -10,9 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-COMP = (
-    Path(__file__).resolve().parent.parent / "custom_components" / "notifier_for_github"
-)
+COMP = Path(__file__).resolve().parent.parent / "custom_components" / "repo_radar"
 
 # category: (English name, Dutch name, icon, {event_type: (en, nl)})
 CATEGORIES = {
@@ -238,9 +236,11 @@ SENSORS = {
 
 TOKEN_HELP = (
     (
-        "Create a personal access token at {token_url}. A **classic** token with the "
-        "scopes `notifications`, `read:user` and `repo` (private repositories) gives "
-        "everything; without `repo` only public repositories are read. A "
+        "Create a personal access token at {token_url}. A **classic** token with "
+        "only the scope `notifications` is enough for your account, your public "
+        "repositories and the notification inbox, and cannot change anything else. "
+        "Add `repo` only if you also want private repositories and security alerts: "
+        "GitHub has no read-only variant of `repo`, so it also allows writing. A "
         "**fine-grained** token (read-only: Metadata, Issues, Pull requests, "
         "Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret "
         "scanning alerts) works too, but GitHub does not allow fine-grained tokens "
@@ -248,12 +248,31 @@ TOKEN_HELP = (
     ),
     (
         "Maak een persoonlijk toegangstoken aan via {token_url}. Een **klassiek** "
-        "token met de scopes `notifications`, `read:user` en `repo` (privé-"
-        "repository's) geeft alles; zonder `repo` worden alleen openbare "
-        "repository's gelezen. Een **fijnmazig** token (alleen lezen: Metadata, "
-        "Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code "
-        "scanning alerts, Secret scanning alerts) werkt ook, maar daarmee laat "
-        "GitHub de meldingen-inbox niet lezen."
+        "token met alleen de scope `notifications` is genoeg voor je account, je "
+        "openbare repository's en de meldingen-inbox, en kan verder niets wijzigen. "
+        "Voeg `repo` alleen toe als je ook privé-repository's en "
+        "beveiligingswaarschuwingen wilt: GitHub heeft geen alleen-lezen-variant "
+        "van `repo`, dus daarmee mag het token ook schrijven. Een **fijnmazig** "
+        "token (alleen lezen: Metadata, Issues, Pull requests, Discussions, "
+        "Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) "
+        "werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen."
+    ),
+)
+
+SCOPE_HINT = (
+    (
+        "This classic token has the scopes {scopes}. Without `notifications` "
+        "GitHub does not let it read the notification inbox (mentions, review "
+        "requests), so the *Notifications* entities are not created. Everything "
+        "else works for your public repositories. Edit the token at {token_url} "
+        "and tick `notifications`, or continue without the inbox."
+    ),
+    (
+        "Dit klassieke token heeft de scopes {scopes}. Zonder `notifications` "
+        "laat GitHub het de meldingen-inbox (vermeldingen, beoordelingsverzoeken) "
+        "niet lezen, dus de entiteiten *Meldingen* worden niet aangemaakt. De rest "
+        "werkt voor je openbare repository's. Pas het token aan via {token_url} "
+        "en vink `notifications` aan, of ga verder zonder inbox."
     ),
 )
 
@@ -324,6 +343,26 @@ def build(lang: int) -> dict:
                     "data": token_field,
                     "data_description": token_desc,
                 },
+                "missing_scopes": {
+                    "title": t(
+                        (
+                            "Token without access to notifications",
+                            "Token zonder toegang tot meldingen",
+                        )
+                    ),
+                    "description": t(SCOPE_HINT),
+                    "menu_options": {
+                        "accept_scopes": t(
+                            (
+                                "Continue without the notification inbox",
+                                "Verder zonder meldingen-inbox",
+                            )
+                        ),
+                        "new_token": t(
+                            ("Enter another token", "Een ander token invoeren")
+                        ),
+                    },
+                },
             },
             "error": {
                 "invalid_auth": t(
@@ -331,6 +370,12 @@ def build(lang: int) -> dict:
                 ),
                 "cannot_connect": t(
                     ("Could not reach GitHub.", "GitHub is niet bereikbaar.")
+                ),
+                "missing_scopes": t(
+                    (
+                        "GitHub says the token lacks a scope needed to read your repositories. Use a classic token with at least `notifications`, or a fine-grained token with read access to the repositories.",
+                        "GitHub meldt dat het token een scope mist om je repository's te lezen. Gebruik een klassiek token met minstens `notifications`, of een fijnmazig token met leestoegang tot de repository's.",
+                    )
                 ),
             },
             "abort": {

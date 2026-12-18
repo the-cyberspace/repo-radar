@@ -23,20 +23,20 @@ ASSETS = ROOT / "assets"
 
 # (source, target path relative to the repository, size in pixels)
 TARGETS = [
-    ("icon-light.svg", "custom_components/notifier_for_github/brand/icon.png", 256),
+    ("icon-light.svg", "custom_components/repo_radar/brand/icon.png", 256),
     (
         "icon-light.svg",
-        "custom_components/notifier_for_github/brand/icon@2x.png",
+        "custom_components/repo_radar/brand/icon@2x.png",
         512,
     ),
     (
         "icon-dark.svg",
-        "custom_components/notifier_for_github/brand/dark_icon.png",
+        "custom_components/repo_radar/brand/dark_icon.png",
         256,
     ),
     (
         "icon-dark.svg",
-        "custom_components/notifier_for_github/brand/dark_icon@2x.png",
+        "custom_components/repo_radar/brand/dark_icon@2x.png",
         512,
     ),
 ]

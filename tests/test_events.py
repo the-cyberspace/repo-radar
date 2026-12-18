@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.notifier_for_github.const import EVENT_BUS
+from custom_components.repo_radar.const import EVENT_BUS
 
 from .conftest import LOGIN, FakeClient, Scenario, contribution, iso
 
@@ -42,9 +42,7 @@ async def poll(hass: HomeAssistant, entry: MockConfigEntry) -> None:
 
 def entity_id(hass: HomeAssistant, key: str, domain: str = "event") -> str:
     """Return the entity id of a key."""
-    eid = er.async_get(hass).async_get_entity_id(
-        domain, "notifier_for_github", f"1234567_{key}"
-    )
+    eid = er.async_get(hass).async_get_entity_id(domain, "repo_radar", f"1234567_{key}")
     assert eid, key
     return eid
 
@@ -445,10 +443,7 @@ async def test_category_switched_on_starts_silent(
     events = await setup(hass, entry, freezer)
     registry = er.async_get(hass)
     assert (
-        registry.async_get_entity_id(
-            "event", "notifier_for_github", "1234567_followers"
-        )
-        is None
+        registry.async_get_entity_id("event", "repo_radar", "1234567_followers") is None
     )
     hass.config_entries.async_update_entry(
         entry, options={"categories": ["stars", "followers", "security"]}
@@ -464,10 +459,7 @@ async def test_category_switched_on_starts_silent(
     hass.config_entries.async_update_entry(entry, options={"categories": ["stars"]})
     await hass.async_block_till_done()
     assert (
-        registry.async_get_entity_id(
-            "event", "notifier_for_github", "1234567_followers"
-        )
-        is None
+        registry.async_get_entity_id("event", "repo_radar", "1234567_followers") is None
     )
 
 

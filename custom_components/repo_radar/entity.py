@@ -1,4 +1,4 @@
-"""Base entity for Notifier for GitHub."""
+"""Base entity for Repo Radar."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import NotifierCoordinator
+from .coordinator import RepoRadarCoordinator
 
 
-class NotifierEntity(CoordinatorEntity[NotifierCoordinator]):
+class RepoRadarEntity(CoordinatorEntity[RepoRadarCoordinator]):
     """An entity of the account device."""
 
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: NotifierCoordinator, key: str) -> None:
+    def __init__(self, coordinator: RepoRadarCoordinator, key: str) -> None:
         """Initialise the entity."""
         super().__init__(coordinator)
         snap = coordinator.data.snapshot

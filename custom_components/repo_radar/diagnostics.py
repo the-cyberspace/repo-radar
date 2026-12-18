@@ -1,4 +1,4 @@
-"""Diagnostics for Notifier for GitHub.
+"""Diagnostics for Repo Radar.
 
 The token is redacted. Logins of other people (followers, watchers, actors)
 and titles are left out; only counts and the shape of the state remain.
@@ -13,11 +13,11 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_TOKEN
-from .coordinator import NotifierConfigEntry
+from .coordinator import RepoRadarConfigEntry
 
 
 async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: NotifierConfigEntry
+    hass: HomeAssistant, entry: RepoRadarConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
     coordinator = entry.runtime_data

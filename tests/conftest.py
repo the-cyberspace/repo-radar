@@ -1,4 +1,4 @@
-"""Fixtures for Notifier for GitHub tests.
+"""Fixtures for Repo Radar tests.
 
 All data is synthetic: made-up accounts (octo-owner, alice, bob, carol),
 example repositories and ids. Nothing is read from GitHub.
@@ -16,12 +16,12 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.notifier_for_github.api import (
+from custom_components.repo_radar.api import (
     GitHubPermissionError,
     RateLimit,
     Response,
 )
-from custom_components.notifier_for_github.const import (
+from custom_components.repo_radar.const import (
     CATEGORIES,
     CONF_CATEGORIES,
     CONF_TOKEN,
@@ -380,9 +380,9 @@ def client(scenario: Scenario) -> Generator[FakeClient]:
     """Patch the client everywhere it is created."""
     fake = FakeClient(scenario)
     with (
-        patch("custom_components.notifier_for_github.GitHubClient", return_value=fake),
+        patch("custom_components.repo_radar.GitHubClient", return_value=fake),
         patch(
-            "custom_components.notifier_for_github.config_flow.GitHubClient",
+            "custom_components.repo_radar.config_flow.GitHubClient",
             return_value=fake,
         ),
     ):

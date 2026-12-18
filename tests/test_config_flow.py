@@ -10,13 +10,14 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.notifier_for_github.api import (
+from custom_components.repo_radar.api import (
     GitHubAuthError,
     GitHubError,
     GitHubPermissionError,
+    GitHubScopeError,
     Response,
 )
-from custom_components.notifier_for_github.const import DOMAIN
+from custom_components.repo_radar.const import DOMAIN
 
 from .conftest import LOGIN, TOKEN, USER_ID, FakeClient
 
@@ -27,9 +28,7 @@ async def test_user_flow(hass: HomeAssistant, client: FakeClient) -> None:
         DOMAIN, context={"source": SOURCE_USER}
     )
     assert result["type"] is FlowResultType.FORM
-    with patch(
-        "custom_components.notifier_for_github.async_setup_entry", return_value=True
-    ):
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"token": f" {TOKEN} "}
         )
@@ -94,9 +93,7 @@ async def test_reauth(
     """A new token of the same account replaces the old one."""
     result = await entry.start_reauth_flow(hass)
     assert result["step_id"] == "reauth_confirm"
-    with patch(
-        "custom_components.notifier_for_github.async_setup_entry", return_value=True
-    ):
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"token": "ghp_new"}
         )
@@ -138,9 +135,7 @@ async def test_reconfigure(
     """The token can be replaced."""
     result = await entry.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
-    with patch(
-        "custom_components.notifier_for_github.async_setup_entry", return_value=True
-    ):
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"token": "ghp_rotated"}
         )
@@ -152,9 +147,7 @@ async def test_options(
     hass: HomeAssistant, client: FakeClient, entry: MockConfigEntry
 ) -> None:
     """Options are stored with an integer interval."""
-    with patch(
-        "custom_components.notifier_for_github.async_setup_entry", return_value=True
-    ):
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
         await hass.config_entries.async_setup(entry.entry_id)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
@@ -171,3 +164,106 @@ async def test_options(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["scan_interval"] == 15
     assert entry.options["categories"] == ["stars", "notifications"]
+
+
+async def test_user_flow_graphql_scope_error(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    """GitHub refusing the GraphQL probe for a missing scope is explained."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    with patch.object(client, "graphql", side_effect=GitHubScopeError("x")):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"token": "x"}
+        )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "missing_scopes"}
+
+
+@pytest.mark.parametrize(
+    "scopes",
+    [frozenset({"notifications"}), frozenset({"repo"}), None],
+)
+async def test_user_flow_enough_scopes(
+    hass: HomeAssistant, client: FakeClient, scopes: frozenset[str] | None
+) -> None:
+    """Tokens that can read the inbox, and fine-grained tokens, need no hint."""
+    client.scopes = scopes
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"token": TOKEN}
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_user_flow_missing_scope_accept(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    """A classic token without `notifications` shows a hint; continuing works."""
+    client.scopes = frozenset({"read:user"})
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"token": TOKEN}
+    )
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "missing_scopes"
+    assert result["menu_options"] == ["accept_scopes", "new_token"]
+    assert result["description_placeholders"]["scopes"] == "`read:user`"
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"next_step_id": "accept_scopes"}
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {"token": TOKEN}
+
+
+async def test_user_flow_missing_scope_new_token(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    """The hint lets the user enter another token."""
+    client.scopes = frozenset()
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"token": TOKEN}
+    )
+    assert result["description_placeholders"]["scopes"] == "–"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "new_token"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+
+
+async def test_reconfigure_missing_scope(
+    hass: HomeAssistant, client: FakeClient, entry: MockConfigEntry
+) -> None:
+    """Reconfigure shows the hint too; going back and continuing both work."""
+    client.scopes = frozenset()
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"token": "ghp_narrow"}
+    )
+    assert result["step_id"] == "missing_scopes"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "new_token"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"token": "ghp_narrow"}
+    )
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"next_step_id": "accept_scopes"}
+        )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data["token"] == "ghp_narrow"

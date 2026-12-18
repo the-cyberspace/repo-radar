@@ -8,7 +8,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.notifier_for_github.api import (
+from custom_components.repo_radar.api import (
     API_URL,
     GRAPHQL_URL,
     GitHubAuthError,
@@ -16,6 +16,7 @@ from custom_components.notifier_for_github.api import (
     GitHubError,
     GitHubPermissionError,
     GitHubRateLimitError,
+    GitHubScopeError,
 )
 
 
@@ -158,6 +159,7 @@ async def test_graphql(
     ("body", "error"),
     [
         ({"errors": [{"type": "RATE_LIMITED"}]}, GitHubRateLimitError),
+        ({"errors": [{"type": "INSUFFICIENT_SCOPES"}]}, GitHubScopeError),
         ({"errors": [{"type": "FORBIDDEN"}]}, GitHubError),
         ([], GitHubError),
     ],
@@ -181,7 +183,7 @@ async def test_cache_is_bounded(
     """The ETag cache drops the oldest entry when full."""
     client = GitHubClient(session, "t", "UA/1")
     with pytest.MonkeyPatch.context() as mp:
-        mp.setattr("custom_components.notifier_for_github.api.MAX_CACHE", 2)
+        mp.setattr("custom_components.repo_radar.api.MAX_CACHE", 2)
         for n in range(3):
             aioclient_mock.get(f"{API_URL}/r{n}", json={}, headers={"ETag": f'"{n}"'})
             await client.get(f"/r{n}")

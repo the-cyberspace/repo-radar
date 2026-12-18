@@ -1,12 +1,12 @@
 blueprint:
-  name: Notifier for GitHub – phone notification
+  name: Repo Radar – phone notification
   description: >-
     Sends a notification to a phone with the Home Assistant Companion app for
-    every new activity of the chosen Notifier for GitHub event entities
+    every new activity of the chosen Repo Radar event entities
     (stars, followers, pull requests, mentions …). Tapping the notification
     opens the page on GitHub.
   domain: automation
-  source_url: https://github.com/the-cyberspace/notifier-for-github/blob/main/blueprints/automation/notifier_for_github/notify_mobile_app.yaml
+  source_url: https://github.com/the-cyberspace/repo-radar/blob/main/blueprints/automation/repo_radar/notify_mobile_app.yaml
   input:
     event_entities:
       name: Event entities
@@ -15,7 +15,7 @@ blueprint:
         entity:
           multiple: true
           filter:
-            - integration: notifier_for_github
+            - integration: repo_radar
               domain: event
     notify_device:
       name: Phone

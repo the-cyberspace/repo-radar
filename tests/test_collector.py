@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-from custom_components.notifier_for_github.api import (
+from custom_components.repo_radar.api import (
     GitHubError,
     GitHubRateLimitError,
 )
-from custom_components.notifier_for_github.collector import (
+from custom_components.repo_radar.collector import (
     Collector,
     Options,
     _alert,
@@ -20,7 +20,7 @@ from custom_components.notifier_for_github.collector import (
     is_bot,
     parse_time,
 )
-from custom_components.notifier_for_github.const import CATEGORIES
+from custom_components.repo_radar.const import CATEGORIES
 
 from .conftest import LOGIN, FakeClient, Scenario, contribution, iso, repo
 

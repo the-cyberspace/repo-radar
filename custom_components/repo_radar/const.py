@@ -1,12 +1,12 @@
-"""Constants for Notifier for GitHub."""
+"""Constants for Repo Radar."""
 
 from __future__ import annotations
 
 from typing import Final
 
-DOMAIN: Final = "notifier_for_github"
-USER_AGENT_NAME: Final = "HomeAssistant-AccountNotifier"
-EVENT_BUS: Final = "notifier_for_github_event"
+DOMAIN: Final = "repo_radar"
+USER_AGENT_NAME: Final = "HomeAssistant-RepoRadar"
+EVENT_BUS: Final = "repo_radar_event"
 STORAGE_VERSION: Final = 1
 
 CONF_TOKEN: Final = "token"

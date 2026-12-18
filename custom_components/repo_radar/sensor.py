@@ -1,4 +1,4 @@
-"""Sensors for Notifier for GitHub."""
+"""Sensors for Repo Radar."""
 
 from __future__ import annotations
 
@@ -20,14 +20,14 @@ from homeassistant.util import dt as dt_util
 
 from .collector import Snapshot
 from .const import CAT_CI, CAT_CONTRIBUTIONS, CAT_NOTIFICATIONS, CAT_SECURITY
-from .coordinator import NotifierConfigEntry, NotifierCoordinator
-from .entity import NotifierEntity
+from .coordinator import RepoRadarConfigEntry, RepoRadarCoordinator
+from .entity import RepoRadarEntity
 
 PARALLEL_UPDATES = 0
 
 
 @dataclass(frozen=True, kw_only=True)
-class NotifierSensorDescription(SensorEntityDescription):
+class RepoRadarSensorDescription(SensorEntityDescription):
     """Describes a sensor."""
 
     value: Callable[[Snapshot], int | None]
@@ -35,40 +35,40 @@ class NotifierSensorDescription(SensorEntityDescription):
     category: str | None = None  # only when this category is enabled
 
 
-SENSORS: tuple[NotifierSensorDescription, ...] = (
-    NotifierSensorDescription(
+SENSORS: tuple[RepoRadarSensorDescription, ...] = (
+    RepoRadarSensorDescription(
         key="stars",
         translation_key="stars",
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda s: s.stars,
         attrs=lambda s: {"per_repository": s.stars_per_repo},
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="forks",
         translation_key="forks",
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda s: s.forks,
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="watchers",
         translation_key="watchers",
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda s: s.watchers,
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="followers",
         translation_key="followers",
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda s: s.followers,
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="following",
         translation_key="following",
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=False,
         value=lambda s: s.following,
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="repositories",
         translation_key="repositories",
         state_class=SensorStateClass.MEASUREMENT,
@@ -79,7 +79,7 @@ SENSORS: tuple[NotifierSensorDescription, ...] = (
             "archived": s.archived_repositories,
         },
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="open_issues",
         translation_key="open_issues",
         state_class=SensorStateClass.MEASUREMENT,
@@ -90,7 +90,7 @@ SENSORS: tuple[NotifierSensorDescription, ...] = (
             }
         },
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="open_pull_requests",
         translation_key="open_pull_requests",
         state_class=SensorStateClass.MEASUREMENT,
@@ -103,14 +103,14 @@ SENSORS: tuple[NotifierSensorDescription, ...] = (
             }
         },
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="discussions",
         translation_key="discussions",
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=False,
         value=lambda s: s.discussions,
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="unread_notifications",
         translation_key="unread_notifications",
         state_class=SensorStateClass.MEASUREMENT,
@@ -118,7 +118,7 @@ SENSORS: tuple[NotifierSensorDescription, ...] = (
         value=lambda s: s.unread,
         attrs=lambda s: {"by_reason": s.unread_by_reason, "latest": s.unread_latest},
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="open_contributions",
         translation_key="open_contributions",
         state_class=SensorStateClass.MEASUREMENT,
@@ -126,7 +126,7 @@ SENSORS: tuple[NotifierSensorDescription, ...] = (
         value=lambda s: len(s.open_contributions),
         attrs=lambda s: {"items": s.open_contributions},
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="failing_workflows",
         translation_key="failing_workflows",
         state_class=SensorStateClass.MEASUREMENT,
@@ -136,7 +136,7 @@ SENSORS: tuple[NotifierSensorDescription, ...] = (
         ),
         attrs=lambda s: {"workflows": s.failing_workflows or []},
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="security_alerts",
         translation_key="security_alerts",
         state_class=SensorStateClass.MEASUREMENT,
@@ -144,7 +144,7 @@ SENSORS: tuple[NotifierSensorDescription, ...] = (
         value=lambda s: s.security_alerts,
         attrs=lambda s: {"by_severity": s.security_by_severity},
     ),
-    NotifierSensorDescription(
+    RepoRadarSensorDescription(
         key="rate_limit_remaining",
         translation_key="rate_limit_remaining",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -154,13 +154,13 @@ SENSORS: tuple[NotifierSensorDescription, ...] = (
 )
 
 
-class NotifierSensor(NotifierEntity, SensorEntity):
+class RepoRadarSensor(RepoRadarEntity, SensorEntity):
     """A number of the account."""
 
-    entity_description: NotifierSensorDescription
+    entity_description: RepoRadarSensorDescription
 
     def __init__(
-        self, coordinator: NotifierCoordinator, description: NotifierSensorDescription
+        self, coordinator: RepoRadarCoordinator, description: RepoRadarSensorDescription
     ) -> None:
         """Initialise the sensor."""
         super().__init__(coordinator, description.key)
@@ -204,12 +204,12 @@ class NotifierSensor(NotifierEntity, SensorEntity):
         return self.entity_description.attrs(snap)
 
 
-class LastActivitySensor(NotifierEntity, SensorEntity):
+class LastActivitySensor(RepoRadarEntity, SensorEntity):
     """When the last activity was reported."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
-    def __init__(self, coordinator: NotifierCoordinator) -> None:
+    def __init__(self, coordinator: RepoRadarCoordinator) -> None:
         """Initialise the sensor."""
         super().__init__(coordinator, "last_activity")
 
@@ -229,7 +229,7 @@ class LastActivitySensor(NotifierEntity, SensorEntity):
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: NotifierConfigEntry,
+    entry: RepoRadarConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the sensors."""
@@ -250,6 +250,6 @@ async def async_setup_entry(
             and collector.security_available is False
         ):
             continue
-        entities.append(NotifierSensor(coordinator, description))
+        entities.append(RepoRadarSensor(coordinator, description))
     entities.append(LastActivitySensor(coordinator))
     async_add_entities(entities)

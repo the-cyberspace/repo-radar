@@ -1,1 +1,1 @@
-"""Tests for Notifier for GitHub."""
+"""Tests for Repo Radar."""
