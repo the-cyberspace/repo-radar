@@ -18,11 +18,11 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-  <img alt="A Home Assistant dashboard with the Notifier for GitHub sensors (stars, followers, watchers, unread notifications, open issues and pull requests, my open pull requests elsewhere, failing workflows) and a logbook of the latest activity: a new star, a merged pull request in another repository and a mention" src="docs/images/dashboard-light.png">
+  <img alt="A Home Assistant dashboard with the Notifier for GitHub sensors (stars, followers, watchers, unread notifications, open issues and pull requests, my open issues and pull requests elsewhere, failing workflows) and a logbook of the latest activity: a new star, a merged pull request in another repository and a mention" src="docs/images/dashboard-light.png">
 </picture>
 
 *Example dashboard with the built-in entities and logbook cards, in a test installation. Account, repository and
-user names are replaced with example names.*
+user names are replaced with example names and the values are example data.*
 
 **Everything that happens around your GitHub account, as Home Assistant events.** Who starred or forked your
 repositories, new followers, issues, pull requests, discussions and comments by others, what happens to your own
@@ -37,11 +37,11 @@ This project is not affiliated with, endorsed by or sponsored by GitHub, Inc.
 
 ## See it in action
 
-Screenshots from a clean Home Assistant 2026.12 test instance (names replaced with example names).
+Screenshots from a clean Home Assistant 2026.12 test instance (example account and example data).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/integration-page-dark.png">
-  <img alt="The Notifier for GitHub device page in Home Assistant: one event entity per category (stars, forks, watchers, followers, issues, pull requests, discussions, my issues and pull requests elsewhere, notifications, releases, workflows, security alerts, repositories) and the sensors" src="docs/images/integration-page-light.png">
+  <img alt="The Notifier for GitHub device page in Home Assistant: the sensors (failing workflows, followers, forks, last activity, open issues and pull requests, security alerts, repositories, stars, unread notifications, watchers) and the activity of the event entities" src="docs/images/integration-page-light.png">
 </picture>
 
 ## Installation

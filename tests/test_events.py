@@ -368,6 +368,9 @@ async def test_restart_keeps_baseline(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert types(events) == [("followers", "follower_added")]
+    state = hass.states.get(entity_id(hass, "followers"))
+    assert state is not None and state.attributes["event_type"] == "follower_added"
+    assert state.attributes["actor"] == "zoe"
 
 
 async def test_bots_can_be_included(

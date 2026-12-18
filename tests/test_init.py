@@ -87,6 +87,7 @@ async def test_diagnostics(
     assert "alice" not in text and "bob" not in text
     assert diag["entry"]["data"]["token"] == "**REDACTED**"
     assert diag["token_kind"] == "classic"
+    assert "octo-owner" not in text
 
 
 async def test_unload_and_remove(

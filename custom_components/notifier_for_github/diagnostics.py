@@ -24,9 +24,16 @@ async def async_get_config_entry_diagnostics(
     client = coordinator.client
     collector = coordinator.collector
     snap = asdict(coordinator.data.snapshot)
-    for key in ("unread_latest", "open_contributions", "failing_workflows"):
+    for key in (
+        "unread_latest",
+        "open_contributions",
+        "failing_workflows",
+        "stars_per_repo",
+        "open_per_repo",
+    ):
         value = snap.get(key)
-        snap[key] = len(value) if isinstance(value, list) else value
+        snap[key] = len(value) if isinstance(value, (list, dict)) else value
+    snap = async_redact_data(snap, {"login", "profile_url", "user_id"})
     state = collector.state
     return {
         "entry": {

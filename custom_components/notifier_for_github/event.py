@@ -21,7 +21,14 @@ class ActivityEvent(NotifierEntity, EventEntity):
         super().__init__(coordinator, category)
         self.category = category
         self._attr_event_types = list(EVENT_TYPES[category])
-        self._poll = coordinator.data.poll
+        # -1: the activities of the poll that ran before the entity existed
+        # (the first poll after a restart) are fired once it is added.
+        self._poll = -1
+
+    async def async_added_to_hass(self) -> None:
+        """Fire what the poll before setup found, then follow updates."""
+        await super().async_added_to_hass()
+        self.hass.loop.call_soon(self._handle_coordinator_update)
 
     @callback
     def _handle_coordinator_update(self) -> None:
