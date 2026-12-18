@@ -1,0 +1,342 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Een GitHub-account koppelen",
+        "description": "Maak een persoonlijk toegangstoken aan via {token_url}. Een **klassiek** token met de scopes `notifications`, `read:user` en `repo` (privé-repository's) geeft alles; zonder `repo` worden alleen openbare repository's gelezen. Een **fijnmazig** token (alleen lezen: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen.",
+        "data": {
+          "token": "Persoonlijk toegangstoken"
+        },
+        "data_description": {
+          "token": "Wordt alleen in Home Assistant bewaard en alleen gebruikt om te lezen."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nieuw token voor {account}",
+        "description": "Het token van {account} werkt niet meer (verlopen of ingetrokken). Maak een nieuw token aan via {token_url}.",
+        "data": {
+          "token": "Persoonlijk toegangstoken"
+        },
+        "data_description": {
+          "token": "Wordt alleen in Home Assistant bewaard en alleen gebruikt om te lezen."
+        }
+      },
+      "reconfigure": {
+        "title": "Token van {account} vervangen",
+        "description": "Plak een nieuw token van hetzelfde account. Aanmaken via {token_url}.",
+        "data": {
+          "token": "Persoonlijk toegangstoken"
+        },
+        "data_description": {
+          "token": "Wordt alleen in Home Assistant bewaard en alleen gebruikt om te lezen."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "GitHub weigert het token.",
+      "cannot_connect": "GitHub is niet bereikbaar."
+    },
+    "abort": {
+      "already_configured": "Dit account is al ingesteld.",
+      "reauth_successful": "Het token is bijgewerkt.",
+      "reconfigure_successful": "Het token is vervangen.",
+      "wrong_account": "Dit token hoort bij een ander account. Voeg dat account toe als nieuwe vermelding."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wat volgen",
+        "data": {
+          "categories": "Categorieën",
+          "scan_interval": "Bijwerkinterval",
+          "exclude_bots": "Bots negeren",
+          "include_forks": "Mijn forks meenemen",
+          "star_milestones": "Sterrenmijlpalen"
+        },
+        "data_description": {
+          "categories": "Elke categorie krijgt een eigen gebeurtenisentiteit. Een categorie uitzetten verwijdert de entiteiten; aanzetten begint met een stille nulmeting.",
+          "scan_interval": "Minuten tussen twee keer ophalen (5 tot 60). Ongewijzigde antwoorden tellen niet mee voor de limiet.",
+          "exclude_bots": "Sla issues, pull requests, reacties en beoordelingen van bots als Dependabot en Renovate over. Releases, samenvoegingen en labels worden altijd gemeld.",
+          "include_forks": "Ook repository's volgen die een fork van een ander project zijn.",
+          "star_milestones": "Getallen gescheiden door komma's; een mijlpaal wordt één keer per repository en één keer voor het hele account gemeld."
+        }
+      }
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "stars": "Sterren",
+        "forks": "Forks",
+        "watchers": "Watchers",
+        "followers": "Volgers",
+        "issues": "Issues",
+        "pull_requests": "Pull requests",
+        "discussions": "Discussies",
+        "contributions": "Mijn issues en pull requests elders",
+        "notifications": "Meldingen",
+        "releases": "Releases",
+        "ci": "Workflows",
+        "security": "Beveiligingswaarschuwingen",
+        "repositories": "Repository's",
+        "following": "Mensen die je volgt"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "stars": {
+        "name": "Sterren",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "star_added": "Nieuwe ster",
+              "star_removed": "Ster weggehaald",
+              "star_milestone": "Sterrenmijlpaal"
+            }
+          }
+        }
+      },
+      "forks": {
+        "name": "Forks",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "fork_created": "Nieuwe fork"
+            }
+          }
+        }
+      },
+      "watchers": {
+        "name": "Watchers",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "watcher_added": "Nieuwe watcher",
+              "watcher_removed": "Watcher weg"
+            }
+          }
+        }
+      },
+      "followers": {
+        "name": "Volgers",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "follower_added": "Nieuwe volger",
+              "follower_removed": "Volger weg",
+              "follower_milestone": "Volgersmijlpaal"
+            }
+          }
+        }
+      },
+      "issues": {
+        "name": "Issues",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "issue_opened": "Issue geopend",
+              "issue_closed": "Issue gesloten",
+              "issue_reopened": "Issue heropend",
+              "issue_comment": "Reactie op issue"
+            }
+          }
+        }
+      },
+      "pull_requests": {
+        "name": "Pull requests",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pr_opened": "Pull request geopend",
+              "pr_closed": "Pull request gesloten",
+              "pr_merged": "Pull request samengevoegd",
+              "pr_reopened": "Pull request heropend",
+              "pr_comment": "Reactie op pull request",
+              "pr_review": "Beoordeling",
+              "pr_review_comment": "Opmerking bij beoordeling"
+            }
+          }
+        }
+      },
+      "discussions": {
+        "name": "Discussies",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "discussion_created": "Nieuwe discussie",
+              "discussion_comment": "Reactie op discussie",
+              "discussion_answered": "Discussie beantwoord"
+            }
+          }
+        }
+      },
+      "contributions": {
+        "name": "Mijn issues en pull requests elders",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "merged": "Samengevoegd",
+              "closed": "Gesloten",
+              "reopened": "Heropend",
+              "labeled": "Label toegevoegd",
+              "unlabeled": "Label weggehaald",
+              "commented": "Nieuwe reactie",
+              "reviewed": "Nieuwe beoordeling"
+            }
+          }
+        }
+      },
+      "notifications": {
+        "name": "Meldingen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "approval_requested": "Goedkeuring gevraagd",
+              "assign": "Aan jou toegewezen",
+              "author": "Activiteit op jouw onderwerp",
+              "ci_activity": "Workflow-run",
+              "comment": "Jij reageerde",
+              "invitation": "Uitnodiging",
+              "manual": "Geabonneerd",
+              "member_feature_requested": "Functie aangevraagd",
+              "mention": "Vermelding",
+              "review_requested": "Beoordeling gevraagd",
+              "security_advisory_credit": "Vermelding in beveiligingsadvies",
+              "security_alert": "Beveiligingswaarschuwing",
+              "state_change": "Status gewijzigd",
+              "subscribed": "Gevolgde repository",
+              "team_mention": "Teamvermelding",
+              "other": "Andere melding"
+            }
+          }
+        }
+      },
+      "releases": {
+        "name": "Releases",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "release_published": "Eigen release",
+              "release_followed": "Release van gevolgde repository"
+            }
+          }
+        }
+      },
+      "ci": {
+        "name": "Workflows",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "workflow_failed": "Workflow mislukt",
+              "workflow_recovered": "Workflow hersteld"
+            }
+          }
+        }
+      },
+      "security": {
+        "name": "Beveiligingswaarschuwingen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "dependabot_alert": "Dependabot-waarschuwing",
+              "code_scanning_alert": "Codescanwaarschuwing",
+              "secret_scanning_alert": "Waarschuwing gelekt geheim",
+              "alert_resolved": "Waarschuwing opgelost"
+            }
+          }
+        }
+      },
+      "repositories": {
+        "name": "Repository's",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "repo_created": "Repository aangemaakt",
+              "repo_deleted": "Repository verdwenen",
+              "repo_renamed": "Repository hernoemd",
+              "repo_public": "Repository openbaar gemaakt",
+              "repo_private": "Repository privé gemaakt",
+              "repo_archived": "Repository gearchiveerd",
+              "repo_unarchived": "Repository uit archief",
+              "collaborator_added": "Medewerker toegevoegd",
+              "commit_comment": "Reactie op commit"
+            }
+          }
+        }
+      },
+      "following": {
+        "name": "Mensen die je volgt",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "user_starred": "Gaf een ster",
+              "user_forked": "Maakte een fork",
+              "user_created_repo": "Maakte een repository",
+              "user_made_public": "Maakte een repository openbaar"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "stars": {
+        "name": "Sterren"
+      },
+      "forks": {
+        "name": "Forks"
+      },
+      "watchers": {
+        "name": "Watchers"
+      },
+      "followers": {
+        "name": "Volgers"
+      },
+      "following": {
+        "name": "Volgend"
+      },
+      "repositories": {
+        "name": "Repository's"
+      },
+      "open_issues": {
+        "name": "Open issues"
+      },
+      "open_pull_requests": {
+        "name": "Open pull requests"
+      },
+      "discussions": {
+        "name": "Discussies"
+      },
+      "unread_notifications": {
+        "name": "Ongelezen meldingen"
+      },
+      "open_contributions": {
+        "name": "Mijn open issues en pull requests elders"
+      },
+      "failing_workflows": {
+        "name": "Mislukte workflows"
+      },
+      "security_alerts": {
+        "name": "Open beveiligingswaarschuwingen"
+      },
+      "rate_limit_remaining": {
+        "name": "API-verzoeken over"
+      },
+      "last_activity": {
+        "name": "Laatste activiteit"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "GitHub weigert het token."
+    },
+    "rate_limited": {
+      "message": "De limiet van GitHub is bereikt; de volgende keer ophalen wacht tot die weer vrij is."
+    },
+    "cannot_connect": {
+      "message": "GitHub kon niet gelezen worden: {error}"
+    }
+  }
+}

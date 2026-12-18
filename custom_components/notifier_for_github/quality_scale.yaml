@@ -1,0 +1,81 @@
+# Self-assessment against the Home Assistant Integration Quality Scale
+# (https://developers.home-assistant.io/docs/core/integration-quality-scale/).
+# Custom integrations cannot claim a tier in the manifest; this file documents it.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration has no actions.
+  appropriate-polling: done  # default 10 min (5-60), conditional requests, X-Poll-Interval respected
+  brands: done  # brand/icon.png, icon@2x.png + dark_ variants; no GitHub logo
+  common-modules: done  # coordinator.py, entity.py, collector.py, api.py
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency: done  # no requirements beyond Home Assistant
+  docs-actions:
+    status: exempt
+    comment: The integration has no actions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done  # event entities fire from coordinator updates
+  entity-unique-id: done  # <GitHub user id>_<key>
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done  # GET /user in the config flow
+  test-before-setup: done  # first refresh raises auth/connection errors
+  unique-config-entry: done  # unique id = GitHub user id
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The integration has no actions.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done  # DataUpdateCoordinator
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage: done  # > 95 %
+
+  # Gold
+  devices: done  # one service device per account
+  diagnostics: done  # token redacted, no logins of other people
+  discovery:
+    status: exempt
+    comment: A cloud service; nothing to discover.
+  discovery-update-info:
+    status: exempt
+    comment: A cloud service; nothing to discover.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: A cloud service without devices.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: One device per account.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done  # following, discussions
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: exempt
+    comment: An invalid token starts the reauthentication flow; no other user action is needed.
+  stale-devices:
+    status: exempt
+    comment: One device per account; it is removed with the entry.
+
+  # Platinum
+  async-dependency: done
+  inject-websession: done
+  strict-typing: done

@@ -1,0 +1,80 @@
+blueprint:
+  name: Notifier for GitHub – phone notification
+  description: >-
+    Sends a notification to a phone with the Home Assistant Companion app for
+    every new activity of the chosen Notifier for GitHub event entities
+    (stars, followers, pull requests, mentions …). Tapping the notification
+    opens the page on GitHub.
+  domain: automation
+  source_url: https://github.com/the-cyberspace/notifier-for-github/blob/main/blueprints/automation/notifier_for_github/notify_mobile_app.yaml
+  input:
+    event_entities:
+      name: Event entities
+      description: The categories to be notified about (one event entity per category).
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: notifier_for_github
+              domain: event
+    notify_device:
+      name: Phone
+      description: A device with the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    event_types:
+      name: Only these event types (optional)
+      description: >-
+        Comma-separated event types, for example `star_added, merged, mention`.
+        Leave empty for all event types of the chosen entities.
+      default: ""
+      selector:
+        text: {}
+    title:
+      name: Title
+      default: GitHub
+      selector:
+        text: {}
+    open_link:
+      name: Open the page when tapped
+      default: true
+      selector:
+        boolean: {}
+
+mode: queued
+max: 25
+
+triggers:
+  - trigger: state
+    entity_id: !input event_entities
+
+variables:
+  wanted_raw: !input event_types
+  open_link: !input open_link
+  wanted: >-
+    {{ wanted_raw | regex_findall('[a-z_]+') }}
+  event_type: "{{ trigger.to_state.attributes.event_type | default('') }}"
+  link: "{{ trigger.to_state.attributes.url | default('') }}"
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none
+         and trigger.to_state.state not in ['unknown', 'unavailable']
+         and trigger.from_state.state != 'unavailable'
+         and trigger.to_state.state != trigger.from_state.state
+         and (wanted | count == 0 or event_type in wanted) }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: !input title
+    message: "{{ trigger.to_state.attributes.summary | default(event_type) }}"
+    # group = Android notification group; url (iOS) and clickAction (Android) open the page
+    data: >-
+      {% set group = 'github_' ~ (trigger.to_state.attributes.category | default('activity')) %}
+      {{ {'group': group, 'url': link, 'clickAction': link}
+         if open_link and link else {'group': group} }}

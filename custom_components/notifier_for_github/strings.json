@@ -1,0 +1,342 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect a GitHub account",
+        "description": "Create a personal access token at {token_url}. A **classic** token with the scopes `notifications`, `read:user` and `repo` (private repositories) gives everything; without `repo` only public repositories are read. A **fine-grained** token (read-only: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) works too, but GitHub does not allow fine-grained tokens to read the notification inbox.",
+        "data": {
+          "token": "Personal access token"
+        },
+        "data_description": {
+          "token": "Stored in Home Assistant only and used read-only."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New token for {account}",
+        "description": "The token of {account} no longer works (expired or revoked). Create a new one at {token_url}.",
+        "data": {
+          "token": "Personal access token"
+        },
+        "data_description": {
+          "token": "Stored in Home Assistant only and used read-only."
+        }
+      },
+      "reconfigure": {
+        "title": "Replace the token of {account}",
+        "description": "Paste a new token of the same account. Create one at {token_url}.",
+        "data": {
+          "token": "Personal access token"
+        },
+        "data_description": {
+          "token": "Stored in Home Assistant only and used read-only."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The token was rejected by GitHub.",
+      "cannot_connect": "Could not reach GitHub."
+    },
+    "abort": {
+      "already_configured": "This account is already set up.",
+      "reauth_successful": "The token was updated.",
+      "reconfigure_successful": "The token was replaced.",
+      "wrong_account": "This token belongs to another account. Add that account as a new entry instead."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What to watch",
+        "data": {
+          "categories": "Categories",
+          "scan_interval": "Update interval",
+          "exclude_bots": "Ignore bots",
+          "include_forks": "Include my forks",
+          "star_milestones": "Star milestones"
+        },
+        "data_description": {
+          "categories": "Each category gets its own event entity. Switching a category off removes its entities; switching it on starts with a silent baseline.",
+          "scan_interval": "Minutes between two polls (5 to 60). Unchanged answers do not count against the rate limit.",
+          "exclude_bots": "Skip issues, pull requests, comments and reviews by bots such as Dependabot and Renovate. Releases, merges and labels are always reported.",
+          "include_forks": "Also watch repositories that are forks of other projects.",
+          "star_milestones": "Numbers separated by commas; a milestone is reported once per repository and once for the whole account."
+        }
+      }
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "stars": "Stars",
+        "forks": "Forks",
+        "watchers": "Watchers",
+        "followers": "Followers",
+        "issues": "Issues",
+        "pull_requests": "Pull requests",
+        "discussions": "Discussions",
+        "contributions": "My issues and pull requests elsewhere",
+        "notifications": "Notifications",
+        "releases": "Releases",
+        "ci": "Workflows",
+        "security": "Security alerts",
+        "repositories": "Repositories",
+        "following": "People you follow"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "stars": {
+        "name": "Stars",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "star_added": "New star",
+              "star_removed": "Star removed",
+              "star_milestone": "Star milestone"
+            }
+          }
+        }
+      },
+      "forks": {
+        "name": "Forks",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "fork_created": "New fork"
+            }
+          }
+        }
+      },
+      "watchers": {
+        "name": "Watchers",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "watcher_added": "New watcher",
+              "watcher_removed": "Watcher left"
+            }
+          }
+        }
+      },
+      "followers": {
+        "name": "Followers",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "follower_added": "New follower",
+              "follower_removed": "Follower left",
+              "follower_milestone": "Follower milestone"
+            }
+          }
+        }
+      },
+      "issues": {
+        "name": "Issues",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "issue_opened": "Issue opened",
+              "issue_closed": "Issue closed",
+              "issue_reopened": "Issue reopened",
+              "issue_comment": "Comment on issue"
+            }
+          }
+        }
+      },
+      "pull_requests": {
+        "name": "Pull requests",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pr_opened": "Pull request opened",
+              "pr_closed": "Pull request closed",
+              "pr_merged": "Pull request merged",
+              "pr_reopened": "Pull request reopened",
+              "pr_comment": "Comment on pull request",
+              "pr_review": "Review",
+              "pr_review_comment": "Review comment"
+            }
+          }
+        }
+      },
+      "discussions": {
+        "name": "Discussions",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "discussion_created": "New discussion",
+              "discussion_comment": "Comment on discussion",
+              "discussion_answered": "Discussion answered"
+            }
+          }
+        }
+      },
+      "contributions": {
+        "name": "My issues and pull requests elsewhere",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "merged": "Merged",
+              "closed": "Closed",
+              "reopened": "Reopened",
+              "labeled": "Label added",
+              "unlabeled": "Label removed",
+              "commented": "New comment",
+              "reviewed": "New review"
+            }
+          }
+        }
+      },
+      "notifications": {
+        "name": "Notifications",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "approval_requested": "Approval requested",
+              "assign": "Assigned to you",
+              "author": "Activity on your thread",
+              "ci_activity": "Workflow run",
+              "comment": "You commented",
+              "invitation": "Invitation",
+              "manual": "Subscribed",
+              "member_feature_requested": "Feature requested",
+              "mention": "Mention",
+              "review_requested": "Review requested",
+              "security_advisory_credit": "Security advisory credit",
+              "security_alert": "Security alert",
+              "state_change": "State changed",
+              "subscribed": "Watched repository",
+              "team_mention": "Team mention",
+              "other": "Other notification"
+            }
+          }
+        }
+      },
+      "releases": {
+        "name": "Releases",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "release_published": "Own release",
+              "release_followed": "Release of a followed repository"
+            }
+          }
+        }
+      },
+      "ci": {
+        "name": "Workflows",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "workflow_failed": "Workflow failed",
+              "workflow_recovered": "Workflow recovered"
+            }
+          }
+        }
+      },
+      "security": {
+        "name": "Security alerts",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "dependabot_alert": "Dependabot alert",
+              "code_scanning_alert": "Code scanning alert",
+              "secret_scanning_alert": "Secret scanning alert",
+              "alert_resolved": "Alert resolved"
+            }
+          }
+        }
+      },
+      "repositories": {
+        "name": "Repositories",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "repo_created": "Repository created",
+              "repo_deleted": "Repository gone",
+              "repo_renamed": "Repository renamed",
+              "repo_public": "Repository made public",
+              "repo_private": "Repository made private",
+              "repo_archived": "Repository archived",
+              "repo_unarchived": "Repository unarchived",
+              "collaborator_added": "Collaborator added",
+              "commit_comment": "Comment on commit"
+            }
+          }
+        }
+      },
+      "following": {
+        "name": "People you follow",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "user_starred": "Starred a repository",
+              "user_forked": "Forked a repository",
+              "user_created_repo": "Created a repository",
+              "user_made_public": "Made a repository public"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "stars": {
+        "name": "Stars"
+      },
+      "forks": {
+        "name": "Forks"
+      },
+      "watchers": {
+        "name": "Watchers"
+      },
+      "followers": {
+        "name": "Followers"
+      },
+      "following": {
+        "name": "Following"
+      },
+      "repositories": {
+        "name": "Repositories"
+      },
+      "open_issues": {
+        "name": "Open issues"
+      },
+      "open_pull_requests": {
+        "name": "Open pull requests"
+      },
+      "discussions": {
+        "name": "Discussions"
+      },
+      "unread_notifications": {
+        "name": "Unread notifications"
+      },
+      "open_contributions": {
+        "name": "My open issues and pull requests elsewhere"
+      },
+      "failing_workflows": {
+        "name": "Failing workflows"
+      },
+      "security_alerts": {
+        "name": "Open security alerts"
+      },
+      "rate_limit_remaining": {
+        "name": "API requests left"
+      },
+      "last_activity": {
+        "name": "Last activity"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "The token was rejected by GitHub."
+    },
+    "rate_limited": {
+      "message": "GitHub's rate limit was reached; the next poll waits until it resets."
+    },
+    "cannot_connect": {
+      "message": "Could not read GitHub: {error}"
+    }
+  }
+}

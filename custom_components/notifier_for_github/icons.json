@@ -1,0 +1,95 @@
+{
+  "entity": {
+    "event": {
+      "stars": {
+        "default": "mdi:star-outline"
+      },
+      "forks": {
+        "default": "mdi:source-fork"
+      },
+      "watchers": {
+        "default": "mdi:eye-outline"
+      },
+      "followers": {
+        "default": "mdi:account-multiple-outline"
+      },
+      "issues": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "pull_requests": {
+        "default": "mdi:source-pull"
+      },
+      "discussions": {
+        "default": "mdi:forum-outline"
+      },
+      "contributions": {
+        "default": "mdi:source-branch-check"
+      },
+      "notifications": {
+        "default": "mdi:bell-outline"
+      },
+      "releases": {
+        "default": "mdi:tag-outline"
+      },
+      "ci": {
+        "default": "mdi:progress-check"
+      },
+      "security": {
+        "default": "mdi:shield-alert-outline"
+      },
+      "repositories": {
+        "default": "mdi:source-repository"
+      },
+      "following": {
+        "default": "mdi:account-eye-outline"
+      }
+    },
+    "sensor": {
+      "stars": {
+        "default": "mdi:star-outline"
+      },
+      "forks": {
+        "default": "mdi:source-fork"
+      },
+      "watchers": {
+        "default": "mdi:eye-outline"
+      },
+      "followers": {
+        "default": "mdi:account-multiple-outline"
+      },
+      "following": {
+        "default": "mdi:account-arrow-right-outline"
+      },
+      "repositories": {
+        "default": "mdi:source-repository-multiple"
+      },
+      "open_issues": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "open_pull_requests": {
+        "default": "mdi:source-pull"
+      },
+      "discussions": {
+        "default": "mdi:forum-outline"
+      },
+      "unread_notifications": {
+        "default": "mdi:bell-badge-outline"
+      },
+      "open_contributions": {
+        "default": "mdi:source-branch"
+      },
+      "failing_workflows": {
+        "default": "mdi:progress-alert"
+      },
+      "security_alerts": {
+        "default": "mdi:shield-alert-outline"
+      },
+      "rate_limit_remaining": {
+        "default": "mdi:speedometer"
+      },
+      "last_activity": {
+        "default": "mdi:history"
+      }
+    }
+  }
+}
