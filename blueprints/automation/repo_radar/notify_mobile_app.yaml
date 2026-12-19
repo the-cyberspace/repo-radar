@@ -42,6 +42,18 @@ blueprint:
       default: true
       selector:
         boolean: {}
+    interruption_level:
+      name: Interruption level (iOS)
+      description: >-
+        `passive` delivers silently to the notification list without sound or lighting up the screen,
+        `time-sensitive` breaks through Focus. Android ignores this.
+      default: active
+      selector:
+        select:
+          options:
+            - active
+            - passive
+            - time-sensitive
 
 mode: queued
 max: 25
@@ -53,6 +65,7 @@ triggers:
 variables:
   wanted_raw: !input event_types
   open_link: !input open_link
+  interruption_level: !input interruption_level
   wanted: >-
     {{ wanted_raw | regex_findall('[a-z_]+') }}
   event_type: "{{ trigger.to_state.attributes.event_type | default('') }}"
@@ -73,8 +86,11 @@ actions:
     device_id: !input notify_device
     title: !input title
     message: "{{ trigger.to_state.attributes.summary | default(event_type) }}"
-    # group = Android notification group; url (iOS) and clickAction (Android) open the page
+    # group = notification group; url (iOS) and clickAction (Android) open the page;
+    # push.interruption-level only matters on iOS
     data: >-
-      {% set group = 'github_' ~ (trigger.to_state.attributes.category | default('activity')) %}
-      {{ {'group': group, 'url': link, 'clickAction': link}
-         if open_link and link else {'group': group} }}
+      {%- set group = 'github_' ~ (trigger.to_state.attributes.category | default('activity')) -%}
+      {%- set d = {'group': group} -%}
+      {%- if open_link and link -%}{%- set d = dict(d, url=link, clickAction=link) -%}{%- endif -%}
+      {%- if interruption_level != 'active' -%}{%- set d = dict(d, push={'interruption-level': interruption_level}) -%}{%- endif -%}
+      {{ d }}

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Blueprint: optional *Interruption level (iOS)* input, so informational notifications can arrive silently
+  (`passive`) or break through Focus (`time-sensitive`). The default (`active`) keeps the old behaviour.
+
 ## 0.2.0 (2026-12-18)
 
 - Renamed from *Notifier for GitHub* to **Repo Radar**: the domain is now `repo_radar`, the bus event
