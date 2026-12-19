@@ -1,7 +1,5 @@
 # Repo Radar
 
-Activity notifications for your GitHub account in Home Assistant.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="custom_components/repo_radar/brand/dark_icon.png">
   <img src="custom_components/repo_radar/brand/icon.png" alt="Repo Radar icon: a bell with a notification dot" width="96">
@@ -26,6 +24,13 @@ Activity notifications for your GitHub account in Home Assistant.
 *Example dashboard with the built-in entities and logbook cards, in a test installation. Account, repository and
 user names are replaced with example names and the values are example data.*
 
+**See it in action.** Screenshots from a clean Home Assistant 2026.12 test instance (example account and example data): the device page with all sensors and event entities.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/integration-page-dark.png">
+  <img alt="The Repo Radar device page in Home Assistant: the sensors (failing workflows, followers, forks, last activity, open issues and pull requests, security alerts, repositories, stars, unread notifications, watchers) and the activity of the event entities" src="docs/images/integration-page-light.png" width="560">
+</picture>
+
 **Everything that happens around your GitHub account, as Home Assistant events.** Who starred or forked your
 repositories, new followers, issues, pull requests, discussions and comments by others, what happens to your own
 pull requests and issues in other projects (merged, closed, labelled, a review), your notification inbox (mentions,
@@ -36,15 +41,6 @@ It works with a personal access token and polling: **no webhook, no GitHub App, 
 Assistant Cloud needed.** Unchanged answers are conditional requests that do not count against GitHub's rate limit.
 
 This project is not affiliated with, endorsed by or sponsored by GitHub, Inc.
-
-## See it in action
-
-Screenshots from a clean Home Assistant 2026.12 test instance (example account and example data).
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/integration-page-dark.png">
-  <img alt="The Repo Radar device page in Home Assistant: the sensors (failing workflows, followers, forks, last activity, open issues and pull requests, security alerts, repositories, stars, unread notifications, watchers) and the activity of the event entities" src="docs/images/integration-page-light.png">
-</picture>
 
 ## Installation
 
@@ -68,58 +64,14 @@ Screenshots from a clean Home Assistant 2026.12 test instance (example account a
 
 Requires Home Assistant 2026.12 or newer.
 
-## Setup
+## What you can do with it
 
-**Settings → Devices & services → Add integration → Repo Radar**, then paste a personal access token. The
-entry is named after your GitHub login; you can add more accounts, each with its own token. YAML configuration is not
-supported.
-
-### Token
-
-Create the token at **GitHub → Settings → Developer settings → Personal access tokens**. The integration only reads,
-so give the token as little as possible.
-
-**Recommended: a classic token with only the `notifications` scope.** That is the smallest token that reads
-everything except private repositories and security alerts. `read:user` and `read:org` are not needed: the
-integration reads your public profile, your followers and the repositories you own, and none of that needs a scope.
-
-| What you get | classic, no scope | classic, `notifications` (recommended) | classic, `notifications` + `repo` | fine-grained, read-only |
-| --- | --- | --- | --- | --- |
-| Stars, forks, watchers, followers, people you follow | ✓ public repositories | ✓ public repositories | ✓ all repositories | ✓ selected repositories |
-| Issues, pull requests, discussions, releases, repositories | ✓ public | ✓ public | ✓ all | ✓ selected |
-| Your issues and pull requests in other projects | ✓ public projects | ✓ public projects | ✓ including private projects | ✓ public and selected |
-| Failing workflows | ✓ public | ✓ public | ✓ all | ✓ with *Actions: read* |
-| Notification inbox (mentions, review requests …) | – | ✓ | ✓ | – (GitHub does not allow it) |
-| Security alerts (Dependabot, code scanning, secret scanning) | – | – | ✓ | ✓ with the three *alerts: read* permissions |
-| Private repositories | – | – | ✓ | ✓ selected |
-| Can the token change anything? | no | only notification read-state and subscriptions | **yes: full write access to all your repositories** | no |
-
-- `notifications` lets a token read your notifications and mark them as read or change subscriptions; it gives no
-  access to code, issues or settings. The integration only reads the inbox.
-- Security alerts and private repositories need `repo`: GitHub has no read-only variant of `repo` (and the
-  alternatives `security_events` and `public_repo` also allow writing). Add it only if you accept that; a
-  fine-grained token is the read-only way to get them, without the notification inbox.
-- A **fine-grained** token: Repository access *all repositories* (or the ones to watch); read-only permissions
-  Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning
-  alerts; Account permission Followers (read). GitHub does not let fine-grained tokens read the notification inbox
-  ([docs](https://docs.github.com/en/rest/activity/notifications)), so the *Notifications* entities are not created.
-
-When a classic token has neither `notifications` nor `repo`, the setup says so and lets you continue without the
-inbox or enter another token. Missing permissions for workflows or security alerts are skipped quietly. Give the
-token an expiry date; when it expires Home Assistant asks for a new one (**reauthentication**). **⋮ →
-Reconfigure** replaces it earlier.
-
-### Options
-
-**Settings → Devices & services → Repo Radar → Configure.**
-
-| Option | Default | Description |
-| --- | --- | --- |
-| Categories | all except *People you follow* | Each category gets its own event entity. Switching a category off removes its entities and stops its requests; switching it on starts with a silent baseline. |
-| Update interval | 10 min | 5 to 60 minutes. |
-| Ignore bots | on | Skips issues, pull requests, comments and reviews by bots such as Dependabot and Renovate. Releases, merges and labels are always reported. |
-| Include my forks | off | Also watch your repositories that are forks of other projects. |
-| Star milestones | 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000 | Reported once per repository and once for the whole account. |
+- Get a phone notification when somebody stars your project, with their name.
+- Know right away when your pull request to another project is merged, closed or gets a label (for example a
+  catalogue submission).
+- Hear about mentions and review requests without keeping the GitHub app open.
+- Flash a light when a workflow on the default branch fails, and turn it off when it recovers.
+- Show stars, followers and open pull requests on a dashboard.
 
 ## What you get
 
@@ -209,14 +161,58 @@ actions:
       message: "{{ trigger.event.data.summary }}"
 ```
 
-## What you can do with it
+## Setup
 
-- Get a phone notification when somebody stars your project, with their name.
-- Know right away when your pull request to another project is merged, closed or gets a label (for example a
-  catalogue submission).
-- Hear about mentions and review requests without keeping the GitHub app open.
-- Flash a light when a workflow on the default branch fails, and turn it off when it recovers.
-- Show stars, followers and open pull requests on a dashboard.
+**Settings → Devices & services → Add integration → Repo Radar**, then paste a personal access token. The
+entry is named after your GitHub login; you can add more accounts, each with its own token. YAML configuration is not
+supported.
+
+### Token
+
+Create the token at **GitHub → Settings → Developer settings → Personal access tokens**. The integration only reads,
+so give the token as little as possible.
+
+**Recommended: a classic token with only the `notifications` scope.** That is the smallest token that reads
+everything except private repositories and security alerts. `read:user` and `read:org` are not needed: the
+integration reads your public profile, your followers and the repositories you own, and none of that needs a scope.
+
+| What you get | classic, no scope | classic, `notifications` (recommended) | classic, `notifications` + `repo` | fine-grained, read-only |
+| --- | --- | --- | --- | --- |
+| Stars, forks, watchers, followers, people you follow | ✓ public repositories | ✓ public repositories | ✓ all repositories | ✓ selected repositories |
+| Issues, pull requests, discussions, releases, repositories | ✓ public | ✓ public | ✓ all | ✓ selected |
+| Your issues and pull requests in other projects | ✓ public projects | ✓ public projects | ✓ including private projects | ✓ public and selected |
+| Failing workflows | ✓ public | ✓ public | ✓ all | ✓ with *Actions: read* |
+| Notification inbox (mentions, review requests …) | – | ✓ | ✓ | – (GitHub does not allow it) |
+| Security alerts (Dependabot, code scanning, secret scanning) | – | – | ✓ | ✓ with the three *alerts: read* permissions |
+| Private repositories | – | – | ✓ | ✓ selected |
+| Can the token change anything? | no | only notification read-state and subscriptions | **yes: full write access to all your repositories** | no |
+
+- `notifications` lets a token read your notifications and mark them as read or change subscriptions; it gives no
+  access to code, issues or settings. The integration only reads the inbox.
+- Security alerts and private repositories need `repo`: GitHub has no read-only variant of `repo` (and the
+  alternatives `security_events` and `public_repo` also allow writing). Add it only if you accept that; a
+  fine-grained token is the read-only way to get them, without the notification inbox.
+- A **fine-grained** token: Repository access *all repositories* (or the ones to watch); read-only permissions
+  Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning
+  alerts; Account permission Followers (read). GitHub does not let fine-grained tokens read the notification inbox
+  ([docs](https://docs.github.com/en/rest/activity/notifications)), so the *Notifications* entities are not created.
+
+When a classic token has neither `notifications` nor `repo`, the setup says so and lets you continue without the
+inbox or enter another token. Missing permissions for workflows or security alerts are skipped quietly. Give the
+token an expiry date; when it expires Home Assistant asks for a new one (**reauthentication**). **⋮ →
+Reconfigure** replaces it earlier.
+
+### Options
+
+**Settings → Devices & services → Repo Radar → Configure.**
+
+| Option | Default | Description |
+| --- | --- | --- |
+| Categories | all except *People you follow* | Each category gets its own event entity. Switching a category off removes its entities and stops its requests; switching it on starts with a silent baseline. |
+| Update interval | 10 min | 5 to 60 minutes. |
+| Ignore bots | on | Skips issues, pull requests, comments and reviews by bots such as Dependabot and Renovate. Releases, merges and labels are always reported. |
+| Include my forks | off | Also watch your repositories that are forks of other projects. |
+| Star milestones | 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000 | Reported once per repository and once for the whole account. |
 
 ## How the data is updated
 
@@ -308,7 +304,7 @@ Translations are welcome: copy `custom_components/repo_radar/translations/en.jso
 `<language code>.json`, translate the values (keep keys and placeholders such as `{account}`) and open a pull
 request. `tests/test_init.py` checks the keys and placeholders.
 
-## Nederlands
+### Nederlands
 
 Repo Radar maakt van alles wat er rond je GitHub-account gebeurt een gebeurtenis in Home Assistant: wie je
 repository's een ster geeft of forkt, nieuwe volgers, issues, pull requests, discussies en reacties van anderen, wat

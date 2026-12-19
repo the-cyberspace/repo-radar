@@ -1,0 +1,16 @@
+name: House style
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  house-style:
+    uses: the-cyberspace/.github/.github/workflows/house-style.yml@main
+    with:
+      kind: A
