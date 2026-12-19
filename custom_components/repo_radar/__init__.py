@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
@@ -68,6 +68,11 @@ def _async_remove_disabled(
         category = key if key in CATEGORIES else CATEGORY_SENSORS.get(key)
         if category is not None and category not in enabled:
             registry.async_remove(reg.entity_id)
+    if CAT_SECURITY not in enabled:
+        ir.async_delete_issue(hass, DOMAIN, coordinator.security_issue_id)
+    elif coordinator.collector.security_available is False:
+        # The token cannot read security alerts: no sensor that stays unavailable.
+        coordinator.async_remove_security_sensor()
 
 
 async def _async_update_listener(
@@ -83,5 +88,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: RepoRadarConfigEntry) -
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: RepoRadarConfigEntry) -> None:
-    """Remove the stored baseline of this entry."""
+    """Remove the stored baseline and the repair issue of this entry."""
+    ir.async_delete_issue(hass, DOMAIN, f"missing_security_scope_{entry.entry_id}")
     await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()

@@ -347,5 +347,11 @@
     "cannot_connect": {
       "message": "Could not read GitHub: {error}"
     }
+  },
+  "issues": {
+    "missing_security_scope": {
+      "title": "Repo Radar cannot read security alerts for {account}",
+      "description": "The token of {account} has no access to Dependabot, code scanning or secret scanning alerts, so the sensor 'Open security alerts' was removed.\n\nTo see security alerts, create a token with access to them and update it with **Reconfigure**: a classic token needs the `security_events` scope (or `repo` for private repositories), a fine-grained token needs *Dependabot alerts*, *Code scanning alerts* and *Secret scanning alerts* set to **Read-only**. Or switch off the category *Security alerts* in the options.\n\nThe sensor comes back by itself once the token can read the alerts."
+    }
   }
 }

@@ -8,7 +8,7 @@ from typing import Any
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import Event, HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -493,3 +493,47 @@ async def test_security_alerts(
     coordinator.collector.state["security_at"] = 0
     await poll(hass, entry)
     assert types(events) == [("security", "alert_resolved")]
+
+
+async def test_security_without_access(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    client: FakeClient,
+    scenario: Scenario,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A token without security access: no unavailable sensor, a repair issue."""
+    hass.config_entries.async_update_entry(
+        entry, options={"categories": ["stars", "security"]}
+    )
+    scenario.denied.update({"dependabot", "code-scanning", "secret-scanning"})
+    registry = er.async_get(hass)
+    uid = "1234567_security_alerts"
+    await setup(hass, entry, freezer)
+    coordinator = entry.runtime_data
+    issue_id = f"missing_security_scope_{entry.entry_id}"
+    assert coordinator.collector.security_available is False
+    assert registry.async_get_entity_id("sensor", "repo_radar", uid) is None
+    issues = ir.async_get(hass)
+    assert issues.async_get_issue("repo_radar", issue_id) is not None
+    assert coordinator.collector.state["security_available"] is False
+
+    # After a reload (restart) the light poll knows: the sensor is not created.
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("sensor", "repo_radar", uid) is None
+
+    # A new token with access: the issue goes and the sensor comes back.
+    scenario.denied.clear()
+    entry.runtime_data.collector.state["security_at"] = 0
+    await poll(hass, entry)
+    await hass.async_block_till_done()
+    assert issues.async_get_issue("repo_radar", issue_id) is None
+    eid = registry.async_get_entity_id("sensor", "repo_radar", uid)
+    assert eid is not None
+    assert hass.states.get(eid).state == "0"
+
+    # Switching the category off clears the stored answer.
+    hass.config_entries.async_update_entry(entry, options={"categories": ["stars"]})
+    await hass.async_block_till_done()
+    assert "security_available" not in entry.runtime_data.collector.state

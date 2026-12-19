@@ -347,5 +347,11 @@
     "cannot_connect": {
       "message": "GitHub kon niet gelezen worden: {error}"
     }
+  },
+  "issues": {
+    "missing_security_scope": {
+      "title": "Repo Radar kan de beveiligingswaarschuwingen van {account} niet lezen",
+      "description": "Het token van {account} heeft geen toegang tot Dependabot-, code scanning- of secret scanning-waarschuwingen. Daarom is de sensor 'Open beveiligingswaarschuwingen' verwijderd.\n\nWil je beveiligingswaarschuwingen zien, maak dan een token met toegang en vul het in via **Opnieuw configureren**: een klassiek token heeft de scope `security_events` nodig (of `repo` voor privérepository's), een fijnmazig token *Dependabot alerts*, *Code scanning alerts* en *Secret scanning alerts* op **Read-only**. Of zet de categorie *Beveiligingswaarschuwingen* uit in de opties.\n\nDe sensor komt vanzelf terug zodra het token de waarschuwingen kan lezen."
+    }
   }
 }

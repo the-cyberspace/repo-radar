@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A token that cannot read security alerts (for example a classic token with only the `notifications` scope) no
+  longer leaves the *Open security alerts* sensor permanently unavailable. The sensor is removed and a repair issue
+  explains which scope or permissions are needed; it comes back by itself once the token can read the alerts. The
+  answer is kept across restarts, and the last known number of alerts is shown right after a restart.
 - Blueprint: optional *Interruption level (iOS)* input, so informational notifications can arrive silently
   (`passive`) or break through Focus (`time-sensitive`). The default (`active`) keeps the old behaviour.
 

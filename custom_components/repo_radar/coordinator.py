@@ -12,6 +12,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
@@ -33,6 +34,9 @@ from .const import (
     EVENT_BUS,
     STORAGE_VERSION,
 )
+
+SECURITY_SENSOR_KEY = "security_alerts"
+ISSUE_MISSING_SECURITY = "missing_security_scope"
 
 _LOGGER = logging.getLogger(__name__)
 FULL_POLL_DELAY = 20  # seconds after setup
@@ -106,6 +110,7 @@ class RepoRadarCoordinator(DataUpdateCoordinator[RepoRadarData]):
 
     async def _async_update_data(self) -> RepoRadarData:
         """Poll GitHub once."""
+        security_before = self.collector.security_available
         try:
             snapshot, activities = await self.collector.poll(
                 self.options, light=self._poll == 0
@@ -137,7 +142,50 @@ class RepoRadarCoordinator(DataUpdateCoordinator[RepoRadarData]):
         self._poll += 1
         out = await self._publish(activities)
         await self.store.async_save(self.collector.state)
+        # After saving: a reload must find the new answer in the store.
+        self._async_security_access(security_before)
         return RepoRadarData(self._poll, snapshot, out, self._last_activity)
+
+    @property
+    def security_issue_id(self) -> str:
+        """Return the repair issue id of this entry."""
+        return f"{ISSUE_MISSING_SECURITY}_{self.config_entry.entry_id}"
+
+    def _async_security_access(self, before: bool | None) -> None:
+        """Follow whether the token may read security alerts.
+
+        Without access the sensor is removed (it could never get a value) and
+        a repair issue names the missing scope. When access appears later,
+        the entry reloads so the sensor is created.
+        """
+        after = self.collector.security_available
+        if after is False:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                self.security_issue_id,
+                is_fixable=False,
+                is_persistent=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key=ISSUE_MISSING_SECURITY,
+                translation_placeholders={"account": self.config_entry.title},
+            )
+            if before is not False:
+                self.async_remove_security_sensor()
+            return
+        ir.async_delete_issue(self.hass, DOMAIN, self.security_issue_id)
+        if after is True and before is False:
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+
+    def async_remove_security_sensor(self) -> None:
+        """Remove the security alerts sensor from the entity registry."""
+        uid = self.config_entry.unique_id or self.config_entry.entry_id
+        registry = er.async_get(self.hass)
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{uid}_{SECURITY_SENSOR_KEY}"
+        )
+        if entity_id is not None:
+            registry.async_remove(entity_id)
 
     async def _async_full_poll(self, _now: datetime) -> None:
         self._unsub_full = None

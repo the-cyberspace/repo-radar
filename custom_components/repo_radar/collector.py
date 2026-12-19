@@ -209,11 +209,27 @@ class Collector:
         self._denied: dict[tuple[str, str], float] = {}
         self._notifications_next = 0.0
         self.notifications_available: bool | None = None
-        self.security_available: bool | None = None
         self.ci_available: bool | None = None
         self.login = ""
         self.options = Options(frozenset())
         self._snapshot = Snapshot()
+
+    @property
+    def security_available(self) -> bool | None:
+        """Return whether the token can read security alerts (None = unknown).
+
+        Stored with the state: the first poll after a restart is light and
+        skips the security requests, so setup needs the last known answer.
+        """
+        value = self.state.get("security_available")
+        return value if isinstance(value, bool) else None
+
+    @security_available.setter
+    def security_available(self, value: bool | None) -> None:
+        if value is None:
+            self.state.pop("security_available", None)
+        else:
+            self.state["security_available"] = value
 
     # ------------------------------------------------------------------ helpers
     def _on(self, category: str) -> bool:
@@ -276,6 +292,12 @@ class Collector:
         await self._followers()
         await self._notifications()
         if light:
+            if self._on(CAT_SECURITY) and self.state.get("security") is not None:
+                # Last known alerts until the full poll reads them again.
+                self._fill_security(self.state["security"])
+            elif not self._on(CAT_SECURITY):
+                self.state.pop("security", None)
+                self.security_available = None
             self.state["polled"] = self._now().isoformat()
             return self._snapshot, self._cap(self._activities)
         active = [
@@ -1450,6 +1472,7 @@ class Collector:
     async def _security(self, repos: list[dict[str, Any]]) -> None:
         if not self._on(CAT_SECURITY):
             self.state.pop("security", None)
+            self.security_available = None
             return
         stored: dict[str, dict[str, dict[str, Any]]] | None = self.state.get("security")
         due = (
