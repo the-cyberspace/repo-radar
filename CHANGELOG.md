@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The notification blueprint no longer logs a template error when one of its event entities is removed.
 - Following security alerts is now an explicit choice. The repair issue for a token that cannot read security
   alerts can be fixed: enter a token that can read them (or the same classic token after adding the scope), or
   choose **Do not follow security alerts**, which switches the category off for that account so the issue does not

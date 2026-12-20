@@ -68,13 +68,17 @@ variables:
   interruption_level: !input interruption_level
   wanted: >-
     {{ wanted_raw | regex_findall('[a-z_]+') }}
-  event_type: "{{ trigger.to_state.attributes.event_type | default('') }}"
-  link: "{{ trigger.to_state.attributes.url | default('') }}"
+  # The event entity can be removed (to_state is none), for example when an account is removed.
+  event_type: >-
+    {{ trigger.to_state.attributes.event_type | default('') if trigger.to_state is not none else '' }}
+  link: >-
+    {{ trigger.to_state.attributes.url | default('') if trigger.to_state is not none else '' }}
 
 conditions:
   - condition: template
     value_template: >-
       {{ trigger.from_state is not none
+         and trigger.to_state is not none
          and trigger.to_state.state not in ['unknown', 'unavailable']
          and trigger.from_state.state != 'unavailable'
          and trigger.to_state.state != trigger.from_state.state
