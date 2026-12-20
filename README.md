@@ -198,7 +198,9 @@ integration reads your public profile, your followers and the repositories you o
   ([docs](https://docs.github.com/en/rest/activity/notifications)), so the *Notifications* entities are not created.
 
 When a classic token has neither `notifications` nor `repo`, the setup says so and lets you continue without the
-inbox or enter another token. Missing permissions for workflows or security alerts are skipped quietly. Give the
+inbox or enter another token. A classic token without `security_events`, `public_repo` or `repo` starts without the
+category *Security alerts*; switch it on in the options once the token can read them. Missing permissions for
+workflows are skipped quietly. Give the
 token an expiry date; when it expires Home Assistant asks for a new one (**reauthentication**). **⋮ →
 Reconfigure** replaces it earlier.
 
@@ -283,6 +285,9 @@ Compared on 18 December 2026, from their documentation:
   classic token with `notifications`, or a fine-grained token with read access to the repositories.
 - **No notification entities**: the token is fine-grained, or a classic token without `notifications`. Add the
   scope on GitHub (the token itself stays the same) and reload the entry.
+- **Repair "Repo Radar cannot read security alerts"**: the category *Security alerts* is on, but the token cannot
+  read them. Open the repair and choose: enter a token that can read them, or **Do not follow security alerts**
+  (switches the category off; the repair does not come back).
 - **Security alerts stay at 0**: the token needs *Dependabot alerts / Code scanning alerts / Secret scanning alerts:
   read* (fine-grained) or `repo` (classic), and the features must be enabled in the repository.
 - **Nothing happens**: the first two polls are a silent baseline. Check the *Last activity* sensor and the

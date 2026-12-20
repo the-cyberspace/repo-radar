@@ -36,6 +36,7 @@ from .api import (
     GitHubScopeError,
 )
 from .const import (
+    CAT_SECURITY,
     CATEGORIES,
     CONF_CATEGORIES,
     CONF_EXCLUDE_BOTS,
@@ -49,6 +50,7 @@ from .const import (
     DOMAIN,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
+    SECURITY_SCOPES,
 )
 
 TOKEN_URL = "https://github.com/settings/tokens"
@@ -71,7 +73,7 @@ PROBE_QUERY = (
 INBOX_SCOPES = frozenset({"notifications", "repo"})
 
 
-async def _validate(hass: Any, token: str) -> tuple[dict[str, Any], GitHubClient]:
+async def validate_token(hass: Any, token: str) -> tuple[dict[str, Any], GitHubClient]:
     """Read /user and probe GraphQL with the token; raise on errors."""
     client = GitHubClient(
         async_get_clientsession(hass), token.strip(), await async_user_agent(hass)
@@ -89,7 +91,16 @@ def _missing_inbox_scope(client: GitHubClient) -> bool:
     return client.scopes is not None and not client.scopes & INBOX_SCOPES
 
 
-def _scope_list(client: GitHubClient) -> str:
+def missing_security_scope(client: GitHubClient) -> bool:
+    """Return True for a classic token that cannot read security alerts.
+
+    A fine-grained token shows no scopes; whether it may read the alerts only
+    shows when the integration asks for them.
+    """
+    return client.scopes is not None and not client.scopes & SECURITY_SCOPES
+
+
+def scope_list(client: GitHubClient) -> str:
     """Return the granted scopes for display."""
     return ", ".join(f"`{s}`" for s in sorted(client.scopes or ())) or "–"
 
@@ -105,6 +116,8 @@ class RepoRadarConfigFlow(ConfigFlow, domain=DOMAIN):
         # missing-scope hint is shown.
         self._pending: tuple[str, str, dict[str, Any]] | None = None
         self._granted = ""
+        # Whether a new entry follows security alerts: only when the token can.
+        self._security = True
 
     @staticmethod
     @callback
@@ -117,7 +130,7 @@ class RepoRadarConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> tuple[dict[str, Any] | None, GitHubClient | None, dict[str, str]]:
         errors: dict[str, str] = {}
         try:
-            user, client = await _validate(self.hass, token)
+            user, client = await validate_token(self.hass, token)
         except GitHubAuthError:
             errors["base"] = "invalid_auth"
         except GitHubScopeError:
@@ -141,6 +154,7 @@ class RepoRadarConfigFlow(ConfigFlow, domain=DOMAIN):
             if user is not None and client is not None:
                 await self.async_set_unique_id(str(user["id"]))
                 self._abort_if_unique_id_configured()
+                self._security = not missing_security_scope(client)
                 if _missing_inbox_scope(client):
                     return self._show_scope_hint("user", token, user, client)
                 return self._finish("user", token, user)
@@ -202,7 +216,7 @@ class RepoRadarConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Remember the token and explain what it cannot do."""
         self._pending = (step_id, token, user)
-        self._granted = _scope_list(client)
+        self._granted = scope_list(client)
         return self._scope_menu()
 
     async def async_step_missing_scopes(
@@ -244,8 +258,20 @@ class RepoRadarConfigFlow(ConfigFlow, domain=DOMAIN):
         self, step_id: str, token: str, user: dict[str, Any]
     ) -> ConfigFlowResult:
         if step_id == "user":
+            # A token that cannot read security alerts starts without the
+            # category: no sensor without data and no repair issue. It can be
+            # switched on in the options once the token may read the alerts.
+            options = (
+                {}
+                if self._security
+                else {
+                    CONF_CATEGORIES: [
+                        c for c in DEFAULT_CATEGORIES if c != CAT_SECURITY
+                    ]
+                }
+            )
             return self.async_create_entry(
-                title=user["login"], data={CONF_TOKEN: token}
+                title=user["login"], data={CONF_TOKEN: token}, options=options
             )
         return self.async_update_reload_and_abort(
             self._entry(step_id), data_updates={CONF_TOKEN: token}

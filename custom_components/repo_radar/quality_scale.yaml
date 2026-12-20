@@ -68,9 +68,7 @@ rules:
   exception-translations: done
   icon-translations: done
   reconfiguration-flow: done
-  repair-issues:
-    status: exempt
-    comment: An invalid token starts the reauthentication flow; no other user action is needed.
+  repair-issues: done  # token without access to security alerts (fix flow)
   stale-devices:
     status: exempt
     comment: One device per account; it is removed with the entry.

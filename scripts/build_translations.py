@@ -244,7 +244,8 @@ TOKEN_HELP = (
         "**fine-grained** token (read-only: Metadata, Issues, Pull requests, "
         "Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret "
         "scanning alerts) works too, but GitHub does not allow fine-grained tokens "
-        "to read the notification inbox."
+        "to read the notification inbox. Security alerts are followed only when "
+        "the token can read them; you can switch them on later in the options."
     ),
     (
         "Maak een persoonlijk toegangstoken aan via {token_url}. Een **klassiek** "
@@ -255,7 +256,42 @@ TOKEN_HELP = (
         "van `repo`, dus daarmee mag het token ook schrijven. Een **fijnmazig** "
         "token (alleen lezen: Metadata, Issues, Pull requests, Discussions, "
         "Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) "
-        "werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen."
+        "werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen. "
+        "Beveiligingswaarschuwingen worden alleen gevolgd als het token ze kan "
+        "lezen; je kunt ze later aanzetten in de opties."
+    ),
+)
+
+SECURITY_CHOICE = (
+    (
+        "The token of {account} has no access to Dependabot, code scanning or "
+        "secret scanning alerts, so the sensor 'Open security alerts' was removed. "
+        "Choose what you want:\n\n"
+        "- **Use a token that can read security alerts.** A classic token needs "
+        "`security_events` (or `repo` for private repositories); both also allow "
+        "writing, because GitHub has no read-only variant. A fine-grained token "
+        "needs *Dependabot alerts*, *Code scanning alerts* and *Secret scanning "
+        "alerts* set to **Read-only**. You can add the scope to the current "
+        "classic token at {token_url} and enter the same token again.\n"
+        "- **Do not follow security alerts.** The category *Security alerts* is "
+        "switched off for this account: no sensor, no requests for alerts and no "
+        "repair issue. You can switch it on again in the options at any time."
+    ),
+    (
+        "Het token van {account} heeft geen toegang tot Dependabot-, code "
+        "scanning- of secret scanning-waarschuwingen. Daarom is de sensor 'Open "
+        "beveiligingswaarschuwingen' verwijderd. Kies wat je wilt:\n\n"
+        "- **Een token gebruiken dat beveiligingswaarschuwingen kan lezen.** Een "
+        "klassiek token heeft `security_events` nodig (of `repo` voor "
+        "privérepository's); met beide mag het token ook schrijven, want GitHub "
+        "heeft geen alleen-lezen-variant. Een fijnmazig token heeft *Dependabot "
+        "alerts*, *Code scanning alerts* en *Secret scanning alerts* op "
+        "**Read-only** nodig. Je kunt de scope via {token_url} aan het huidige "
+        "klassieke token toevoegen en hetzelfde token opnieuw invullen.\n"
+        "- **Beveiligingswaarschuwingen niet volgen.** De categorie "
+        "*Beveiligingswaarschuwingen* gaat uit voor dit account: geen sensor, "
+        "geen verzoeken om waarschuwingen en geen reparatie. Je kunt hem altijd "
+        "weer aanzetten in de opties."
     ),
 )
 
@@ -303,6 +339,8 @@ def build(lang: int) -> dict:
         }
         for cat, (en, nl, _icon, types) in CATEGORIES.items()
     }
+    invalid_auth = t(("The token was rejected by GitHub.", "GitHub weigert het token."))
+    cannot_connect = t(("Could not reach GitHub.", "GitHub is niet bereikbaar."))
     return {
         "config": {
             "step": {
@@ -365,12 +403,8 @@ def build(lang: int) -> dict:
                 },
             },
             "error": {
-                "invalid_auth": t(
-                    ("The token was rejected by GitHub.", "GitHub weigert het token.")
-                ),
-                "cannot_connect": t(
-                    ("Could not reach GitHub.", "GitHub is niet bereikbaar.")
-                ),
+                "invalid_auth": invalid_auth,
+                "cannot_connect": cannot_connect,
                 "missing_scopes": t(
                     (
                         "GitHub says the token lacks a scope needed to read your repositories. Use a classic token with at least `notifications`, or a fine-grained token with read access to the repositories.",
@@ -475,6 +509,81 @@ def build(lang: int) -> dict:
                     )
                 )
             },
+        },
+        "issues": {
+            "missing_security_scope": {
+                "title": t(
+                    (
+                        "Repo Radar cannot read security alerts for {account}",
+                        "Repo Radar kan de beveiligingswaarschuwingen van {account} niet lezen",
+                    )
+                ),
+                "fix_flow": {
+                    "step": {
+                        "init": {
+                            "title": t(
+                                (
+                                    "Security alerts for {account}",
+                                    "Beveiligingswaarschuwingen voor {account}",
+                                )
+                            ),
+                            "description": t(SECURITY_CHOICE),
+                            "menu_options": {
+                                "new_token": t(
+                                    (
+                                        "Use a token that can read security alerts",
+                                        "Een token gebruiken dat beveiligingswaarschuwingen kan lezen",
+                                    )
+                                ),
+                                "stop_following": t(
+                                    (
+                                        "Do not follow security alerts",
+                                        "Beveiligingswaarschuwingen niet volgen",
+                                    )
+                                ),
+                            },
+                        },
+                        "new_token": {
+                            "title": t(
+                                (
+                                    "Token with access to security alerts",
+                                    "Token met toegang tot beveiligingswaarschuwingen",
+                                )
+                            ),
+                            "description": t(
+                                (
+                                    "Paste a token of {account} that can read security alerts: a classic token with `security_events` or `repo`, or a fine-grained token with the three *alerts* permissions set to **Read-only**. Create or edit one at {token_url}. The sensor comes back after the next full poll.",
+                                    "Plak een token van {account} dat beveiligingswaarschuwingen kan lezen: een klassiek token met `security_events` of `repo`, of een fijnmazig token met de drie *alerts*-rechten op **Read-only**. Maak of wijzig er een via {token_url}. De sensor komt terug na de volgende volledige update.",
+                                )
+                            ),
+                            "data": token_field,
+                            "data_description": token_desc,
+                        },
+                    },
+                    "error": {
+                        "invalid_auth": invalid_auth,
+                        "cannot_connect": cannot_connect,
+                        "missing_scopes": t(
+                            (
+                                "GitHub says the token lacks a scope needed to read your repositories.",
+                                "Volgens GitHub mist het token een scope die nodig is om je repository's te lezen.",
+                            )
+                        ),
+                        "wrong_account": t(
+                            (
+                                "This token belongs to another account.",
+                                "Dit token hoort bij een ander account.",
+                            )
+                        ),
+                        "no_security_scope": t(
+                            (
+                                "This classic token has the scopes {scopes}, which cannot read security alerts. Add `security_events` or `repo`, or choose not to follow security alerts.",
+                                "Dit klassieke token heeft de scopes {scopes}; daarmee kan het geen beveiligingswaarschuwingen lezen. Voeg `security_events` of `repo` toe, of kies ervoor beveiligingswaarschuwingen niet te volgen.",
+                            )
+                        ),
+                    },
+                },
+            }
         },
     }
 

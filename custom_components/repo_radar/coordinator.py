@@ -164,8 +164,9 @@ class RepoRadarCoordinator(DataUpdateCoordinator[RepoRadarData]):
                 self.hass,
                 DOMAIN,
                 self.security_issue_id,
-                is_fixable=False,
+                is_fixable=True,
                 is_persistent=False,
+                data={"entry_id": self.config_entry.entry_id},
                 severity=ir.IssueSeverity.WARNING,
                 translation_key=ISSUE_MISSING_SECURITY,
                 translation_placeholders={"account": self.config_entry.title},
@@ -176,6 +177,16 @@ class RepoRadarCoordinator(DataUpdateCoordinator[RepoRadarData]):
         ir.async_delete_issue(self.hass, DOMAIN, self.security_issue_id)
         if after is True and before is False:
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+
+    async def async_forget_security_access(self) -> None:
+        """Forget the stored answer, so the next full poll asks GitHub again.
+
+        Used after the token or its scopes changed: until the full poll the
+        sensor is created and no repair issue is raised.
+        """
+        self.collector.security_available = None
+        self.collector.state["security_at"] = 0
+        await self.store.async_save(self.collector.state)
 
     def async_remove_security_sensor(self) -> None:
         """Remove the security alerts sensor from the entity registry."""

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect a GitHub account",
-        "description": "Create a personal access token at {token_url}. A **classic** token with only the scope `notifications` is enough for your account, your public repositories and the notification inbox, and cannot change anything else. Add `repo` only if you also want private repositories and security alerts: GitHub has no read-only variant of `repo`, so it also allows writing. A **fine-grained** token (read-only: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) works too, but GitHub does not allow fine-grained tokens to read the notification inbox.",
+        "description": "Create a personal access token at {token_url}. A **classic** token with only the scope `notifications` is enough for your account, your public repositories and the notification inbox, and cannot change anything else. Add `repo` only if you also want private repositories and security alerts: GitHub has no read-only variant of `repo`, so it also allows writing. A **fine-grained** token (read-only: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) works too, but GitHub does not allow fine-grained tokens to read the notification inbox. Security alerts are followed only when the token can read them; you can switch them on later in the options.",
         "data": {
           "token": "Personal access token"
         },
@@ -351,7 +351,35 @@
   "issues": {
     "missing_security_scope": {
       "title": "Repo Radar cannot read security alerts for {account}",
-      "description": "The token of {account} has no access to Dependabot, code scanning or secret scanning alerts, so the sensor 'Open security alerts' was removed.\n\nTo see security alerts, create a token with access to them and update it with **Reconfigure**: a classic token needs the `security_events` scope (or `repo` for private repositories), a fine-grained token needs *Dependabot alerts*, *Code scanning alerts* and *Secret scanning alerts* set to **Read-only**. Or switch off the category *Security alerts* in the options.\n\nThe sensor comes back by itself once the token can read the alerts."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Security alerts for {account}",
+            "description": "The token of {account} has no access to Dependabot, code scanning or secret scanning alerts, so the sensor 'Open security alerts' was removed. Choose what you want:\n\n- **Use a token that can read security alerts.** A classic token needs `security_events` (or `repo` for private repositories); both also allow writing, because GitHub has no read-only variant. A fine-grained token needs *Dependabot alerts*, *Code scanning alerts* and *Secret scanning alerts* set to **Read-only**. You can add the scope to the current classic token at {token_url} and enter the same token again.\n- **Do not follow security alerts.** The category *Security alerts* is switched off for this account: no sensor, no requests for alerts and no repair issue. You can switch it on again in the options at any time.",
+            "menu_options": {
+              "new_token": "Use a token that can read security alerts",
+              "stop_following": "Do not follow security alerts"
+            }
+          },
+          "new_token": {
+            "title": "Token with access to security alerts",
+            "description": "Paste a token of {account} that can read security alerts: a classic token with `security_events` or `repo`, or a fine-grained token with the three *alerts* permissions set to **Read-only**. Create or edit one at {token_url}. The sensor comes back after the next full poll.",
+            "data": {
+              "token": "Personal access token"
+            },
+            "data_description": {
+              "token": "Stored in Home Assistant only and used read-only."
+            }
+          }
+        },
+        "error": {
+          "invalid_auth": "The token was rejected by GitHub.",
+          "cannot_connect": "Could not reach GitHub.",
+          "missing_scopes": "GitHub says the token lacks a scope needed to read your repositories.",
+          "wrong_account": "This token belongs to another account.",
+          "no_security_scope": "This classic token has the scopes {scopes}, which cannot read security alerts. Add `security_events` or `repo`, or choose not to follow security alerts."
+        }
+      }
     }
   }
 }

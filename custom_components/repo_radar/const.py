@@ -135,6 +135,9 @@ EVENT_TYPES: Final[dict[str, list[str]]] = {
 CATEGORIES: Final = list(EVENT_TYPES)
 # Activity of the people you follow is noisy: off until switched on.
 DEFAULT_CATEGORIES: Final = [c for c in CATEGORIES if c != CAT_FOLLOWING]
+# A classic token with one of these scopes can read security alerts
+# (`public_repo` only for public repositories).
+SECURITY_SCOPES: Final = frozenset({"repo", "security_events", "public_repo"})
 
 NOTIFICATION_REASONS: Final = frozenset(EVENT_TYPES[CAT_NOTIFICATIONS]) - {"other"}
 CI_FAILED: Final = frozenset({"failure", "timed_out", "startup_failure"})

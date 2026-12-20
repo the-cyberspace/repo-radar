@@ -17,7 +17,7 @@ from custom_components.repo_radar.api import (
     GitHubScopeError,
     Response,
 )
-from custom_components.repo_radar.const import DOMAIN
+from custom_components.repo_radar.const import DEFAULT_CATEGORIES, DOMAIN
 
 from .conftest import LOGIN, TOKEN, USER_ID, FakeClient
 
@@ -267,3 +267,71 @@ async def test_reconfigure_missing_scope(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert entry.data["token"] == "ghp_narrow"
+
+
+@pytest.mark.parametrize(
+    ("scopes", "security"),
+    [
+        (frozenset({"notifications"}), False),
+        (frozenset({"notifications", "security_events"}), True),
+        (frozenset({"notifications", "public_repo"}), True),
+        (frozenset({"notifications", "repo"}), True),
+        (None, True),
+    ],
+)
+async def test_user_flow_security_choice(
+    hass: HomeAssistant,
+    client: FakeClient,
+    scopes: frozenset[str] | None,
+    security: bool,
+) -> None:
+    """A new entry follows security alerts only when the token can read them."""
+    client.scopes = scopes
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"token": TOKEN}
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    options = result["result"].options
+    if security:
+        assert options == {}
+    else:
+        assert options == {
+            "categories": [c for c in DEFAULT_CATEGORIES if c != "security"]
+        }
+
+
+async def test_missing_inbox_and_security_scope(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    """Continuing after the inbox hint also leaves security alerts off."""
+    client.scopes = frozenset()
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"token": TOKEN}
+    )
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"next_step_id": "accept_scopes"}
+        )
+    assert "security" not in result["result"].options["categories"]
+
+
+async def test_reconfigure_keeps_categories(
+    hass: HomeAssistant, client: FakeClient, entry: MockConfigEntry
+) -> None:
+    """Replacing the token never changes the chosen categories."""
+    client.scopes = frozenset({"notifications"})
+    before = list(entry.options["categories"])
+    result = await entry.start_reconfigure_flow(hass)
+    with patch("custom_components.repo_radar.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"token": "ghp_rotated"}
+        )
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.options["categories"] == before

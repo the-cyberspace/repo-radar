@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Following security alerts is now an explicit choice. The repair issue for a token that cannot read security
+  alerts can be fixed: enter a token that can read them (or the same classic token after adding the scope), or
+  choose **Do not follow security alerts**, which switches the category off for that account so the issue does not
+  come back. New entries start without the category when the classic token cannot read security alerts; it can be
+  switched on in the options later. Existing entries keep their categories: the choice is made in the repair.
 - A token that cannot read security alerts (for example a classic token with only the `notifications` scope) no
   longer leaves the *Open security alerts* sensor permanently unavailable. The sensor is removed and a repair issue
   explains which scope or permissions are needed; it comes back by itself once the token can read the alerts. The
