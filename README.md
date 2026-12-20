@@ -342,6 +342,11 @@ welcome: open an issue or a discussion.
 GitHub is a trademark of GitHub, Inc. This project uses the name only to say what it works with, does not use the
 GitHub logos or the Octocat and is not affiliated with GitHub, Inc.
 
+## Contributing
+
+New ideas and extensions are always welcome. Open a
+[feature request](https://github.com/the-cyberspace/repo-radar/issues/new?template=feature_request.yml) and describe what you would like to see.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
