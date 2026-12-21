@@ -1,4 +1,5 @@
-pytest-homeassistant-custom-component==0.13.375
+pytest-homeassistant>=2026.12.0,<2027.1
+pytest-cov>=7.1.0
 # habluetooth 10 removed util.recover_adapter, which the test plugin still patches;
 # keep 9.x until the test package pins it (home-assistant/core#199302).
 habluetooth<10
