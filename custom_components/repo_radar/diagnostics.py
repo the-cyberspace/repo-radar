@@ -23,6 +23,17 @@ async def async_get_config_entry_diagnostics(
     coordinator = entry.runtime_data
     client = coordinator.client
     collector = coordinator.collector
+    if coordinator.data is None:
+        # The first poll (in the background) has not finished yet.
+        return {
+            "entry": {
+                "data": async_redact_data(dict(entry.data), {CONF_TOKEN}),
+                "options": dict(entry.options),
+            },
+            "started": False,
+            "token_kind": client.token_kind,
+            "last_error": coordinator.last_error,
+        }
     snap = asdict(coordinator.data.snapshot)
     for key in (
         "unread_latest",

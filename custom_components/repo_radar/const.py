@@ -19,6 +19,10 @@ CONF_STAR_MILESTONES: Final = "star_milestones"
 DEFAULT_SCAN_INTERVAL: Final = 10  # minutes
 MIN_SCAN_INTERVAL: Final = 5
 MAX_SCAN_INTERVAL: Final = 60
+# The first poll runs in the background; after a failure it retries after
+# START_RETRY seconds, doubling up to START_RETRY_MAX.
+START_RETRY: Final = 30
+START_RETRY_MAX: Final = 900
 DEFAULT_STAR_MILESTONES: Final = "10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000"
 FOLLOWER_MILESTONES: Final = (10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000)
 

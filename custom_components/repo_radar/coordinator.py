@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -10,7 +11,7 @@ import re
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_call_later
@@ -85,6 +86,9 @@ class RepoRadarCoordinator(DataUpdateCoordinator[RepoRadarData]):
         self._last_activity: datetime | None = None
         self.last_error: str | None = None
         self._unsub_full: Callable[[], None] | None = None
+        # First poll in the background; the platforms follow once it is done.
+        self.start: asyncio.Task[None] | None = None
+        self.platforms_loaded = False
 
     @property
     def options(self) -> Options:
@@ -99,7 +103,7 @@ class RepoRadarCoordinator(DataUpdateCoordinator[RepoRadarData]):
             ),
         )
 
-    async def _async_setup(self) -> None:
+    async def async_load_state(self) -> None:
         """Load the stored state (the baseline survives a restart)."""
         stored = await self.store.async_load()
         if isinstance(stored, dict):
@@ -198,9 +202,18 @@ class RepoRadarCoordinator(DataUpdateCoordinator[RepoRadarData]):
         if entity_id is not None:
             registry.async_remove(entity_id)
 
-    async def _async_full_poll(self, _now: datetime) -> None:
+    @callback
+    def _async_full_poll(self, _now: datetime) -> None:
+        """Start the full poll as a background task.
+
+        A background task: the start of Home Assistant does not wait for it.
+        """
         self._unsub_full = None
-        await self.async_refresh()
+        self.config_entry.async_create_background_task(
+            self.hass,
+            self.async_refresh(),
+            f"{DOMAIN} full poll {self.config_entry.title}",
+        )
 
     async def async_shutdown(self) -> None:
         """Cancel the pending full poll."""

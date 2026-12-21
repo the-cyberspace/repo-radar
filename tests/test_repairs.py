@@ -42,10 +42,10 @@ async def setup_denied(
     )
     scenario.denied.update(DENIED)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     freezer.tick(timedelta(seconds=30))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     issue_id = f"missing_security_scope_{entry.entry_id}"
     issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
     assert issue is not None
@@ -87,7 +87,7 @@ async def test_stop_following(
         result["flow_id"], {"next_step_id": "stop_following"}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert entry.options["categories"] == ["stars"]
     assert entry.state is ConfigEntryState.LOADED
     issues = ir.async_get(hass)
@@ -99,12 +99,12 @@ async def test_stop_following(
     # Polls and a reload (restart) do not bring it back, and no alerts are asked.
     scenario.calls.clear()
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     freezer.tick(timedelta(seconds=30))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert issues.async_get_issue(DOMAIN, issue_id) is None
     assert registry.async_get_entity_id("sensor", DOMAIN, SENSOR_UID) is None
     assert not [c for c in scenario.calls if "/alerts" in c]
@@ -140,7 +140,7 @@ async def test_new_token_with_access(
     scenario.denied.clear()
     result = await manager.async_configure(result["flow_id"], {"token": " ghp_wide "})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert entry.data["token"] == "ghp_wide"
     assert entry.options["categories"] == ["stars", "security"]
     issues = ir.async_get(hass)
@@ -150,7 +150,7 @@ async def test_new_token_with_access(
     assert entry.runtime_data.collector.security_available is None
     freezer.tick(timedelta(seconds=30))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert entry.runtime_data.collector.security_available is True
     assert issues.async_get_issue(DOMAIN, issue_id) is None
     eid = registry.async_get_entity_id("sensor", DOMAIN, SENSOR_UID)

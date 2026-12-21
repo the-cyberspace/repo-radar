@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
+from datetime import datetime
+
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 
-from .api import GitHubClient
+from .api import GitHubAuthError, GitHubClient, GitHubError, GitHubRateLimitError
 from .const import (
     CAT_CI,
     CAT_CONTRIBUTIONS,
@@ -18,6 +23,8 @@ from .const import (
     CATEGORIES,
     CONF_TOKEN,
     DOMAIN,
+    START_RETRY,
+    START_RETRY_MAX,
     STORAGE_VERSION,
     USER_AGENT_NAME,
 )
@@ -41,19 +48,86 @@ async def async_user_agent(hass: HomeAssistant) -> str:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: RepoRadarConfigEntry) -> bool:
-    """Set up an account from a config entry."""
+    """Set up an account from a config entry.
+
+    Only the token is checked here (one request), so a rejected token or an
+    unreachable GitHub still ends in reauth or a retry. The first poll runs in
+    the background and does not hold up the start of Home Assistant; the
+    entities are added once it has data.
+    """
     client = GitHubClient(
         async_get_clientsession(hass),
         entry.data[CONF_TOKEN],
         await async_user_agent(hass),
     )
+    try:
+        await client.get("/user")
+    except GitHubAuthError as err:
+        raise ConfigEntryAuthFailed(
+            translation_domain=DOMAIN, translation_key="invalid_auth"
+        ) from err
+    except GitHubRateLimitError as err:
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN, translation_key="rate_limited"
+        ) from err
+    except GitHubError as err:
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="cannot_connect",
+            translation_placeholders={"error": str(err)},
+        ) from err
     coordinator = RepoRadarCoordinator(hass, entry, client)
-    await coordinator.async_config_entry_first_refresh()
+    await coordinator.async_load_state()
     entry.runtime_data = coordinator
-    _async_remove_disabled(hass, entry, coordinator)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    coordinator.start = entry.async_create_background_task(
+        hass,
+        _async_start(hass, entry),
+        f"{DOMAIN} first poll {entry.title}",
+        # Not eager: the platforms may only be forwarded once the entry is loaded.
+        eager_start=False,
+    )
     return True
+
+
+async def _async_start(
+    hass: HomeAssistant, entry: RepoRadarConfigEntry, delay: float = START_RETRY
+) -> None:
+    """Run the first poll, then add the entities.
+
+    After a failure this tries again later with a growing delay (at least as
+    long as GitHub asks). A rejected token stops here: the coordinator has
+    started reauth, which reloads the entry.
+    """
+    coordinator = entry.runtime_data
+    await coordinator.async_refresh()
+    if not coordinator.last_update_success:
+        err = coordinator.last_exception
+        if not isinstance(err, ConfigEntryAuthFailed):
+            wait = max(delay, getattr(err, "retry_after", None) or 0)
+            _async_retry_start(hass, entry, wait, min(delay * 2, START_RETRY_MAX))
+        return
+    _async_remove_disabled(hass, entry, coordinator)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    coordinator.platforms_loaded = True
+
+
+@callback
+def _async_retry_start(
+    hass: HomeAssistant, entry: RepoRadarConfigEntry, wait: float, next_delay: float
+) -> None:
+    """Try the first poll again after a delay."""
+
+    @callback
+    def _retry(_now: datetime) -> None:
+        entry.runtime_data.start = entry.async_create_background_task(
+            hass,
+            _async_start(hass, entry, next_delay),
+            f"{DOMAIN} first poll {entry.title}",
+            eager_start=False,
+        )
+
+    entry.async_on_unload(async_call_later(hass, wait, _retry))
 
 
 def _async_remove_disabled(
@@ -84,6 +158,13 @@ async def _async_update_listener(
 
 async def async_unload_entry(hass: HomeAssistant, entry: RepoRadarConfigEntry) -> bool:
     """Unload a config entry."""
+    coordinator = entry.runtime_data
+    if coordinator.start is not None and not coordinator.start.done():
+        # Still starting: stop that first, the platforms are not set up yet.
+        coordinator.start.cancel()
+        await asyncio.wait([coordinator.start])
+    if not coordinator.platforms_loaded:
+        return True
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

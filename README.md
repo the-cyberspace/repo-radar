@@ -218,8 +218,12 @@ Reconfigure** replaces it earlier.
 
 ## How the data is updated
 
-- **First poll** (during setup): one GraphQL query for the account plus the followers list and the notification
-  inbox, all as a **silent baseline**: nothing is reported.
+- **During setup** only the token is checked (one request): a rejected token still asks for a new one and an
+  unreachable GitHub still means *retry later*. The start of Home Assistant does not wait for GitHub.
+- **First poll** (in the background, right after setup): one GraphQL query for the account plus the followers list and
+  the notification inbox, all as a **silent baseline**: nothing is reported. The entities are added when it is done;
+  until then they show as unavailable. If it fails, it is tried again after 30 seconds, then after twice as long each
+  time (and never sooner than a rate limit asks), up to 15 minutes.
 - **20 seconds later** the first full poll takes the baseline of the per-repository feeds, workflows and security
   alerts.
 - **Then every 10 minutes** (option): one GraphQL query (repositories with their counts, the newest stargazers, forks,

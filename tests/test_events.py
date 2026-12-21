@@ -26,18 +26,18 @@ async def setup(
     events: list[Event] = []
     hass.bus.async_listen(EVENT_BUS, events.append)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert entry.state is ConfigEntryState.LOADED
     freezer.tick(timedelta(seconds=30))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     return events
 
 
 async def poll(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     """Run one more poll."""
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
 
 def entity_id(hass: HomeAssistant, key: str, domain: str = "event") -> str:
@@ -361,10 +361,10 @@ async def test_restart_keeps_baseline(
     scenario.followers.append("zoe")
     events.clear()
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     freezer.tick(timedelta(seconds=30))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert types(events) == [("followers", "follower_added")]
     state = hass.states.get(entity_id(hass, "followers"))
     assert state is not None and state.attributes["event_type"] == "follower_added"
@@ -448,16 +448,16 @@ async def test_category_switched_on_starts_silent(
     hass.config_entries.async_update_entry(
         entry, options={"categories": ["stars", "followers", "security"]}
     )
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     freezer.tick(timedelta(seconds=30))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert events == []
     scenario.followers.append("zoe")
     await poll(hass, entry)
     assert types(events) == [("followers", "follower_added")]
     hass.config_entries.async_update_entry(entry, options={"categories": ["stars"]})
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert (
         registry.async_get_entity_id("event", "repo_radar", "1234567_followers") is None
     )
@@ -520,14 +520,14 @@ async def test_security_without_access(
 
     # After a reload (restart) the light poll knows: the sensor is not created.
     assert await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert registry.async_get_entity_id("sensor", "repo_radar", uid) is None
 
     # A new token with access: the issue goes and the sensor comes back.
     scenario.denied.clear()
     entry.runtime_data.collector.state["security_at"] = 0
     await poll(hass, entry)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert issues.async_get_issue("repo_radar", issue_id) is None
     eid = registry.async_get_entity_id("sensor", "repo_radar", uid)
     assert eid is not None
@@ -535,5 +535,5 @@ async def test_security_without_access(
 
     # Switching the category off clears the stored answer.
     hass.config_entries.async_update_entry(entry, options={"categories": ["stars"]})
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert "security_available" not in entry.runtime_data.collector.state

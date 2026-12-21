@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Faster start of Home Assistant: during setup only the token is checked (one request). The first poll runs in the
+  background and the entities are added when it is done; the full poll 20 seconds later is a background task too, so
+  the start no longer waits for it. A rejected token still starts reauthentication and an unreachable GitHub still
+  makes the setup retry; a failure in the first poll is retried after 30 seconds, doubling up to 15 minutes.
+- Diagnostics work before the first poll has finished.
 - The notification blueprint no longer logs a template error when one of its event entities is removed.
 - Following security alerts is now an explicit choice. The repair issue for a token that cannot read security
   alerts can be fixed: enter a token that can read them (or the same classic token after adding the scope), or
