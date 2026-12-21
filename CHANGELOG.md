@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-21)
 
 - Faster start of Home Assistant: during setup only the token is checked (one request). The first poll runs in the
   background and the entities are added when it is done; the full poll 20 seconds later is a background task too, so

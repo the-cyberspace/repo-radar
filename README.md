@@ -281,6 +281,8 @@ Compared on 18 December 2026, from their documentation:
 - A notification for activity in your own repository can arrive both as a *Notifications* event and as an
   *Issues* / *Pull requests* event; switch one category off if you only want one.
 - The notification inbox needs a classic token.
+- Only unread notification threads are reported. A thread you read (or mark as done) on GitHub before the next poll
+  does not fire an event.
 
 ## Troubleshooting
 
