@@ -1,4 +1,8 @@
 [tool.pytest.ini_options]
+# respx registers a pytest plugin that imports httpx before pytest-homeassistant
+# can alias it, which randomly fails collection ("httpx was already imported").
+# The tests do not use respx, so its plugin stays off.
+addopts = "-p no:respx"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
