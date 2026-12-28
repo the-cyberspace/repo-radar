@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-12-28)
+
+- The integration now has a category (cloud and developer tools), so it is easier to find in Home Assistant. Nothing
+  else changes.
+
 ## 0.2.1 (2026-12-21)
 
 - Faster start of Home Assistant: during setup only the token is checked (one request). The first poll runs in the
