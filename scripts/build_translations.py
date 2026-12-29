@@ -243,7 +243,8 @@ TOKEN_HELP = (
         "GitHub has no read-only variant of `repo`, so it also allows writing. A "
         "**fine-grained** token (read-only: Metadata, Issues, Pull requests, "
         "Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret "
-        "scanning alerts) works too, but GitHub does not allow fine-grained tokens "
+        "scanning alerts, plus the account permission Followers) works too, but "
+        "GitHub does not allow fine-grained tokens "
         "to read the notification inbox. Security alerts are followed only when "
         "the token can read them; you can switch them on later in the options."
     ),
@@ -255,8 +256,9 @@ TOKEN_HELP = (
         "beveiligingswaarschuwingen wilt: GitHub heeft geen alleen-lezen-variant "
         "van `repo`, dus daarmee mag het token ook schrijven. Een **fijnmazig** "
         "token (alleen lezen: Metadata, Issues, Pull requests, Discussions, "
-        "Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) "
-        "werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen. "
+        "Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts, "
+        "plus het accountrecht Followers) werkt ook, maar daarmee laat GitHub de "
+        "meldingen-inbox niet lezen. "
         "Beveiligingswaarschuwingen worden alleen gevolgd als het token ze kan "
         "lezen; je kunt ze later aanzetten in de opties."
     ),

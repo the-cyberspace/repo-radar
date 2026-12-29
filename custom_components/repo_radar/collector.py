@@ -10,6 +10,7 @@ baseline, so setting up the integration never floods you with old news.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+import copy
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 import logging
@@ -285,6 +286,27 @@ class Collector:
         self.options = options
         self._activities = []
         self._snapshot = Snapshot()
+        # Work on a copy: a request that fails halfway must not move the
+        # baseline on, or the activities found before it would be lost for
+        # good (the next poll would compare with the already updated state).
+        original = self.state
+        self.state = copy.deepcopy(original)
+        try:
+            result = await self._poll(options, light=light)
+        except BaseException:
+            self.state = original
+            # The answers read so far were not taken over: ask for them again
+            # in full next time instead of getting a 304 that hides the change.
+            self.client.forget_conditional()
+            raise
+        original.clear()
+        original.update(self.state)
+        self.state = original
+        return result
+
+    async def _poll(
+        self, options: Options, *, light: bool
+    ) -> tuple[Snapshot, list[Activity]]:
         repos = await self._account()
         self._repositories(repos)
         self._stars_forks_watchers(repos)
@@ -910,9 +932,15 @@ class Collector:
             self.state.pop("followers", None)
             return
         stored: list[str] | None = self.state.get("followers")
-        items, changed = await self.client.get_pages(
-            "/user/followers", max_pages=MAX_FOLLOWER_PAGES
-        )
+        try:
+            items, changed = await self.client.get_pages(
+                "/user/followers", max_pages=MAX_FOLLOWER_PAGES
+            )
+        except GitHubPermissionError:
+            # A fine-grained token without the account permission Followers
+            # (read): skip only this list, keep the last known one.
+            _LOGGER.debug("No access to /user/followers; follower list skipped")
+            return
         logins = sorted(i["login"] for i in items if i and i.get("login"))
         if stored is not None and changed:
             for login in sorted(set(logins) - set(stored)):

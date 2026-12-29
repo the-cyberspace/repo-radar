@@ -90,6 +90,14 @@ class GitHubClient:
         """Return 'classic' when GitHub reports OAuth scopes, else 'fine_grained'."""
         return "classic" if self.scopes is not None else "fine_grained"
 
+    def forget_conditional(self) -> None:
+        """Drop the stored ETag and Last-Modified values.
+
+        Used after a failed poll: the answers it read were not taken over, so
+        the next poll must get them again instead of a 304.
+        """
+        self._cache.clear()
+
     def _headers(self, accept: str | None) -> dict[str, str]:
         return {
             "Authorization": f"Bearer {self._token}",

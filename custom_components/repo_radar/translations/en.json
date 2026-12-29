@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect a GitHub account",
-        "description": "Create a personal access token at {token_url}. A **classic** token with only the scope `notifications` is enough for your account, your public repositories and the notification inbox, and cannot change anything else. Add `repo` only if you also want private repositories and security alerts: GitHub has no read-only variant of `repo`, so it also allows writing. A **fine-grained** token (read-only: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) works too, but GitHub does not allow fine-grained tokens to read the notification inbox. Security alerts are followed only when the token can read them; you can switch them on later in the options.",
+        "description": "Create a personal access token at {token_url}. A **classic** token with only the scope `notifications` is enough for your account, your public repositories and the notification inbox, and cannot change anything else. Add `repo` only if you also want private repositories and security alerts: GitHub has no read-only variant of `repo`, so it also allows writing. A **fine-grained** token (read-only: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts, plus the account permission Followers) works too, but GitHub does not allow fine-grained tokens to read the notification inbox. Security alerts are followed only when the token can read them; you can switch them on later in the options.",
         "data": {
           "token": "Personal access token"
         },

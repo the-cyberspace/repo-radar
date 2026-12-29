@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Een GitHub-account koppelen",
-        "description": "Maak een persoonlijk toegangstoken aan via {token_url}. Een **klassiek** token met alleen de scope `notifications` is genoeg voor je account, je openbare repository's en de meldingen-inbox, en kan verder niets wijzigen. Voeg `repo` alleen toe als je ook privé-repository's en beveiligingswaarschuwingen wilt: GitHub heeft geen alleen-lezen-variant van `repo`, dus daarmee mag het token ook schrijven. Een **fijnmazig** token (alleen lezen: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts) werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen. Beveiligingswaarschuwingen worden alleen gevolgd als het token ze kan lezen; je kunt ze later aanzetten in de opties.",
+        "description": "Maak een persoonlijk toegangstoken aan via {token_url}. Een **klassiek** token met alleen de scope `notifications` is genoeg voor je account, je openbare repository's en de meldingen-inbox, en kan verder niets wijzigen. Voeg `repo` alleen toe als je ook privé-repository's en beveiligingswaarschuwingen wilt: GitHub heeft geen alleen-lezen-variant van `repo`, dus daarmee mag het token ook schrijven. Een **fijnmazig** token (alleen lezen: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts, plus het accountrecht Followers) werkt ook, maar daarmee laat GitHub de meldingen-inbox niet lezen. Beveiligingswaarschuwingen worden alleen gevolgd als het token ze kan lezen; je kunt ze later aanzetten in de opties.",
         "data": {
           "token": "Persoonlijk toegangstoken"
         },

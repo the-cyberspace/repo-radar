@@ -49,12 +49,13 @@ This project is not affiliated with, endorsed by or sponsored by GitHub, Inc.
 
 ### Home Assistant Marketplace
 
-1. Open **Settings → Marketplace** and select **Add from link** (top right), paste
-   `https://github.com/the-cyberspace/repo-radar` and select **Add**. The type is detected automatically.
-   Adding from a link asks you to connect a GitHub account to the Marketplace first (you enter a one-time code on
-   GitHub). The first time you open the Marketplace, it asks you to confirm that you understand the risks of
-   community content.
+1. Open **Settings → Marketplace**, search for **Repo Radar** and open it. The first time you open the
+   Marketplace, it asks you to confirm that you understand the risks of community content.
 2. Install **Repo Radar** and restart Home Assistant.
+
+Not in the search results yet? Select **Add from link** (top right), paste
+`https://github.com/the-cyberspace/repo-radar` and select **Add**; the type is detected automatically. Adding from
+a link asks you to connect a GitHub account to the Marketplace first (you enter a one-time code on GitHub).
 
 ### Manual
 

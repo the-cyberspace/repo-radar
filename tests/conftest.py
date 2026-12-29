@@ -257,6 +257,10 @@ class FakeClient:
         """Return the kind of token."""
         return "classic" if self.scopes is not None else "fine_grained"
 
+    def forget_conditional(self) -> None:
+        """Forget what was served (the next answer counts as changed)."""
+        self._last.clear()
+
     def _resp(self, key: str, data: Any) -> Response:
         changed = self._last.get(key) != data
         self._last[key] = copy.deepcopy(data)

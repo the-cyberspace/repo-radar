@@ -57,6 +57,11 @@ async def test_conditional_get(
     assert not resp.changed and resp.data["login"] == "octo"
     assert aioclient_mock.mock_calls[0][3]["If-None-Match"] == '"abc"'
     assert client.not_modified == 1
+    client.forget_conditional()
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{API_URL}/user", json={"id": 1, "login": "octo"})
+    resp = await client.get("/user")
+    assert resp.changed and "If-None-Match" not in aioclient_mock.mock_calls[0][3]
 
 
 async def test_last_modified(

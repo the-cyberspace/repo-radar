@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- A fine-grained token without the account permission *Followers* no longer makes every poll fail. Only the follower
+  list is skipped (the last known list is kept); the setup text now lists the permission as well.
+- A request that fails halfway through a poll (a timeout, a server error or a rate limit) no longer loses the
+  activities found before it. The poll works on a copy of the stored state and only takes it over when the whole
+  poll succeeds. It also forgets the ETags of the failed poll, so the next successful poll reports the new star,
+  follower or merged pull request after all instead of getting a 304.
+- Installation: search for Repo Radar in the Marketplace first; adding it from its link is the fallback.
+
 ## 0.2.2 (2026-12-28)
 
 - The integration now has a category (cloud and developer tools), so it is easier to find in Home Assistant. Nothing

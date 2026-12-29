@@ -464,3 +464,54 @@ async def test_notifications_wait_for_poll_interval() -> None:
     collector._notifications_next = 0
     _, acts = await collector.poll(ALL)
     assert kinds(acts) == [("notifications", "other")]
+
+
+async def test_followers_without_permission() -> None:
+    """A fine-grained token without Followers (read) only skips the follower list."""
+    scenario = Scenario()
+    scenario.denied.add("/user/followers")
+    collector, _ = await baseline(scenario)
+    assert "followers" not in collector.state
+    alpha = scenario.repos[0]
+    alpha["stargazerCount"] += 1
+    alpha["stargazers"]["edges"].append({"starredAt": iso(1), "node": {"login": "zoe"}})
+    _, acts = await collector.poll(ALL)
+    assert ("stars", "star_added") in kinds(acts)
+    scenario.denied.discard("/user/followers")
+    scenario.followers.append("newbie")
+    _, acts = await collector.poll(ALL)
+    assert ("followers", "follower_added") not in kinds(acts)  # first list = baseline
+    assert "newbie" in collector.state["followers"]
+
+
+async def test_failed_poll_keeps_the_baseline() -> None:
+    """A request that fails halfway does not move the state on; the next poll reports."""
+    scenario = Scenario()
+    collector, client = await baseline(scenario)
+    before = repr(collector.state)
+    alpha = scenario.repos[0]
+    alpha["stargazerCount"] += 1
+    alpha["stargazers"]["edges"].append({"starredAt": iso(1), "node": {"login": "zoe"}})
+    scenario.followers.append("newbie")
+    original = client.get
+
+    async def broken(
+        path: str, params: dict[str, Any] | None = None, accept: str | None = None
+    ) -> Any:
+        if path.endswith("/events"):
+            raise GitHubError("HTTP 502")
+        return await original(path, params, accept)
+
+    client.get = broken  # type: ignore[method-assign]
+    state = collector.state
+    with pytest.raises(GitHubError):
+        await collector.poll(ALL)
+    assert collector.state is state  # same object: the coordinator saves this one
+    assert repr(collector.state) == before
+    client.get = original  # type: ignore[method-assign]
+    _, acts = await collector.poll(ALL)
+    got = kinds(acts)
+    assert ("stars", "star_added") in got
+    assert ("followers", "follower_added") in got
+    assert collector.state is state
+    assert "newbie" in collector.state["followers"]
