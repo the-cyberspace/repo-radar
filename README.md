@@ -5,7 +5,7 @@
   <img src="custom_components/repo_radar/brand/icon.png" alt="Repo Radar icon: a bell with a notification dot" width="96">
 </picture>
 
-[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-custom%20repository-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=repo-radar&category=integration)
+[![Marketplace: available](https://img.shields.io/badge/Marketplace-available-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=repo-radar&category=integration)
 [![Latest release](https://img.shields.io/github/v/release/the-cyberspace/repo-radar?label=release)](https://github.com/the-cyberspace/repo-radar/releases/latest)
 [![Minimum Home Assistant version (from hacs.json)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthe-cyberspace%2Frepo-radar%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&prefix=%E2%89%A5%20&color=41BDF5&logo=homeassistant&logoColor=white)](https://github.com/the-cyberspace/repo-radar/blob/main/hacs.json)
 [![Validate workflow status](https://img.shields.io/github/actions/workflow/status/the-cyberspace/repo-radar/validate.yml?branch=main&label=validate)](https://github.com/the-cyberspace/repo-radar/actions/workflows/validate.yml)
@@ -52,10 +52,6 @@ This project is not affiliated with, endorsed by or sponsored by GitHub, Inc.
 1. Open **Settings → Marketplace**, search for **Repo Radar** and open it. The first time you open the
    Marketplace, it asks you to confirm that you understand the risks of community content.
 2. Install **Repo Radar** and restart Home Assistant.
-
-Not in the search results yet? Select **Add from link** (top right), paste
-`https://github.com/the-cyberspace/repo-radar` and select **Add**; the type is detected automatically. Adding from
-a link asks you to connect a GitHub account to the Marketplace first (you enter a one-time code on GitHub).
 
 ### Manual
 
