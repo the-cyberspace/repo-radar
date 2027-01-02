@@ -1,0 +1,385 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GitHub-Konto verbinden",
+        "description": "Erstelle unter {token_url} ein persönliches Zugriffstoken. Ein **klassisches** Token nur mit der Berechtigung `notifications` reicht für dein Konto, deine öffentlichen Repositorys und den Posteingang für Benachrichtigungen und kann sonst nichts ändern. Ergänze `repo` nur, wenn du auch private Repositorys und Sicherheitswarnungen möchtest: GitHub bietet `repo` nicht nur zum Lesen an, daher erlaubt es auch das Schreiben. Ein **fein abgestuftes** Token (nur lesen: Metadata, Issues, Pull requests, Discussions, Actions, Dependabot alerts, Code scanning alerts, Secret scanning alerts sowie die Kontoberechtigung Followers) funktioniert ebenfalls, GitHub lässt damit aber das Lesen des Posteingangs für Benachrichtigungen nicht zu. Sicherheitswarnungen werden nur beobachtet, wenn das Token sie lesen kann. Du kannst sie später in den Optionen einschalten.",
+        "data": {
+          "token": "Persönliches Zugriffstoken"
+        },
+        "data_description": {
+          "token": "Wird nur in Home Assistant gespeichert und nur zum Lesen verwendet."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Token für {account}",
+        "description": "Das Token von {account} funktioniert nicht mehr (abgelaufen oder widerrufen). Erstelle unter {token_url} ein neues.",
+        "data": {
+          "token": "Persönliches Zugriffstoken"
+        },
+        "data_description": {
+          "token": "Wird nur in Home Assistant gespeichert und nur zum Lesen verwendet."
+        }
+      },
+      "reconfigure": {
+        "title": "Token von {account} ersetzen",
+        "description": "Füge ein neues Token desselben Kontos ein. Erstellen kannst du es unter {token_url}.",
+        "data": {
+          "token": "Persönliches Zugriffstoken"
+        },
+        "data_description": {
+          "token": "Wird nur in Home Assistant gespeichert und nur zum Lesen verwendet."
+        }
+      },
+      "missing_scopes": {
+        "title": "Token ohne Zugriff auf Benachrichtigungen",
+        "description": "Dieses klassische Token hat die Berechtigungen {scopes}. Ohne `notifications` lässt GitHub das Lesen des Posteingangs für Benachrichtigungen (Erwähnungen, angefragte Reviews) nicht zu, deshalb werden die Entitäten für *Benachrichtigungen* nicht angelegt. Alles andere funktioniert für deine öffentlichen Repositorys. Bearbeite das Token unter {token_url} und setze den Haken bei `notifications`, oder fahre ohne den Posteingang fort.",
+        "menu_options": {
+          "accept_scopes": "Ohne den Posteingang für Benachrichtigungen fortfahren",
+          "new_token": "Anderes Token eingeben"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "GitHub hat das Token abgelehnt.",
+      "cannot_connect": "GitHub ist nicht erreichbar.",
+      "missing_scopes": "Laut GitHub fehlt dem Token eine Berechtigung, um deine Repositorys zu lesen. Verwende ein klassisches Token mit mindestens `notifications` oder ein fein abgestuftes Token mit Lesezugriff auf die Repositorys."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits eingerichtet.",
+      "reauth_successful": "Das Token wurde aktualisiert.",
+      "reconfigure_successful": "Das Token wurde ersetzt.",
+      "wrong_account": "Dieses Token gehört zu einem anderen Konto. Füge dieses Konto stattdessen als neuen Eintrag hinzu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Was beobachtet wird",
+        "data": {
+          "categories": "Kategorien",
+          "scan_interval": "Aktualisierungsintervall",
+          "exclude_bots": "Bots ignorieren",
+          "include_forks": "Meine Forks einbeziehen",
+          "star_milestones": "Meilensteine bei Sternen"
+        },
+        "data_description": {
+          "categories": "Jede Kategorie erhält eine eigene Ereignis-Entität. Schaltest du eine Kategorie aus, werden ihre Entitäten entfernt. Schaltest du sie ein, wird zuerst der aktuelle Stand ohne Meldung erfasst.",
+          "scan_interval": "Minuten zwischen zwei Abfragen (5 bis 60). Unveränderte Antworten zählen nicht zum Anfragelimit.",
+          "exclude_bots": "Issues, Pull Requests, Kommentare und Reviews von Bots wie Dependabot und Renovate überspringen. Releases, Merges und Labels werden immer gemeldet.",
+          "include_forks": "Auch Repositorys beobachten, die Forks anderer Projekte sind.",
+          "star_milestones": "Zahlen, durch Kommas getrennt. Ein Meilenstein wird einmal je Repository und einmal für das ganze Konto gemeldet."
+        }
+      }
+    }
+  },
+  "selector": {
+    "categories": {
+      "options": {
+        "stars": "Sterne",
+        "forks": "Forks",
+        "watchers": "Beobachter",
+        "followers": "Follower",
+        "issues": "Issues",
+        "pull_requests": "Pull Requests",
+        "discussions": "Diskussionen",
+        "contributions": "Meine Issues und Pull Requests in anderen Projekten",
+        "notifications": "Benachrichtigungen",
+        "releases": "Releases",
+        "ci": "Workflows",
+        "security": "Sicherheitswarnungen",
+        "repositories": "Repositorys",
+        "following": "Personen, denen du folgst"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "stars": {
+        "name": "Sterne",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "star_added": "Neuer Stern",
+              "star_removed": "Stern entfernt",
+              "star_milestone": "Meilenstein bei Sternen"
+            }
+          }
+        }
+      },
+      "forks": {
+        "name": "Forks",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "fork_created": "Neuer Fork"
+            }
+          }
+        }
+      },
+      "watchers": {
+        "name": "Beobachter",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "watcher_added": "Neuer Beobachter",
+              "watcher_removed": "Beobachter weniger"
+            }
+          }
+        }
+      },
+      "followers": {
+        "name": "Follower",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "follower_added": "Neuer Follower",
+              "follower_removed": "Follower weniger",
+              "follower_milestone": "Meilenstein bei Followern"
+            }
+          }
+        }
+      },
+      "issues": {
+        "name": "Issues",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "issue_opened": "Issue geöffnet",
+              "issue_closed": "Issue geschlossen",
+              "issue_reopened": "Issue wieder geöffnet",
+              "issue_comment": "Kommentar zu Issue"
+            }
+          }
+        }
+      },
+      "pull_requests": {
+        "name": "Pull Requests",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pr_opened": "Pull Request geöffnet",
+              "pr_closed": "Pull Request geschlossen",
+              "pr_merged": "Pull Request übernommen",
+              "pr_reopened": "Pull Request wieder geöffnet",
+              "pr_comment": "Kommentar zu Pull Request",
+              "pr_review": "Review",
+              "pr_review_comment": "Kommentar im Review"
+            }
+          }
+        }
+      },
+      "discussions": {
+        "name": "Diskussionen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "discussion_created": "Neue Diskussion",
+              "discussion_comment": "Kommentar zu Diskussion",
+              "discussion_answered": "Diskussion beantwortet"
+            }
+          }
+        }
+      },
+      "contributions": {
+        "name": "Meine Issues und Pull Requests in anderen Projekten",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "merged": "Übernommen",
+              "closed": "Geschlossen",
+              "reopened": "Wieder geöffnet",
+              "labeled": "Label hinzugefügt",
+              "unlabeled": "Label entfernt",
+              "commented": "Neuer Kommentar",
+              "reviewed": "Neues Review"
+            }
+          }
+        }
+      },
+      "notifications": {
+        "name": "Benachrichtigungen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "approval_requested": "Freigabe angefragt",
+              "assign": "Dir zugewiesen",
+              "author": "Aktivität in deinem Thread",
+              "ci_activity": "Workflow-Ausführung",
+              "comment": "Von dir kommentiert",
+              "invitation": "Einladung",
+              "manual": "Abonniert",
+              "member_feature_requested": "Funktion gewünscht",
+              "mention": "Erwähnung",
+              "review_requested": "Review angefragt",
+              "security_advisory_credit": "Nennung in einem Sicherheitshinweis",
+              "security_alert": "Sicherheitswarnung",
+              "state_change": "Status geändert",
+              "subscribed": "Beobachtetes Repository",
+              "team_mention": "Erwähnung deines Teams",
+              "other": "Andere Benachrichtigung"
+            }
+          }
+        }
+      },
+      "releases": {
+        "name": "Releases",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "release_published": "Eigenes Release",
+              "release_followed": "Release eines beobachteten Repositorys"
+            }
+          }
+        }
+      },
+      "ci": {
+        "name": "Workflows",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "workflow_failed": "Workflow fehlgeschlagen",
+              "workflow_recovered": "Workflow läuft wieder"
+            }
+          }
+        }
+      },
+      "security": {
+        "name": "Sicherheitswarnungen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "dependabot_alert": "Dependabot-Warnung",
+              "code_scanning_alert": "Code-Scanning-Warnung",
+              "secret_scanning_alert": "Secret-Scanning-Warnung",
+              "alert_resolved": "Warnung behoben"
+            }
+          }
+        }
+      },
+      "repositories": {
+        "name": "Repositorys",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "repo_created": "Repository erstellt",
+              "repo_deleted": "Repository nicht mehr vorhanden",
+              "repo_renamed": "Repository umbenannt",
+              "repo_public": "Repository öffentlich gemacht",
+              "repo_private": "Repository privat gemacht",
+              "repo_archived": "Repository archiviert",
+              "repo_unarchived": "Archivierung des Repositorys aufgehoben",
+              "collaborator_added": "Mitwirkender hinzugefügt",
+              "commit_comment": "Kommentar zu Commit"
+            }
+          }
+        }
+      },
+      "following": {
+        "name": "Personen, denen du folgst",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "user_starred": "Repository mit Stern markiert",
+              "user_forked": "Repository geforkt",
+              "user_created_repo": "Repository erstellt",
+              "user_made_public": "Repository öffentlich gemacht"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "stars": {
+        "name": "Sterne"
+      },
+      "forks": {
+        "name": "Forks"
+      },
+      "watchers": {
+        "name": "Beobachter"
+      },
+      "followers": {
+        "name": "Follower"
+      },
+      "following": {
+        "name": "Folge ich"
+      },
+      "repositories": {
+        "name": "Repositorys"
+      },
+      "open_issues": {
+        "name": "Offene Issues"
+      },
+      "open_pull_requests": {
+        "name": "Offene Pull Requests"
+      },
+      "discussions": {
+        "name": "Diskussionen"
+      },
+      "unread_notifications": {
+        "name": "Ungelesene Benachrichtigungen"
+      },
+      "open_contributions": {
+        "name": "Meine offenen Issues und Pull Requests in anderen Projekten"
+      },
+      "failing_workflows": {
+        "name": "Fehlgeschlagene Workflows"
+      },
+      "security_alerts": {
+        "name": "Offene Sicherheitswarnungen"
+      },
+      "rate_limit_remaining": {
+        "name": "Verbleibende API-Anfragen"
+      },
+      "last_activity": {
+        "name": "Letzte Aktivität"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "GitHub hat das Token abgelehnt."
+    },
+    "rate_limited": {
+      "message": "Das Anfragelimit von GitHub ist erreicht. Die nächste Abfrage wartet, bis es zurückgesetzt wird."
+    },
+    "cannot_connect": {
+      "message": "GitHub konnte nicht gelesen werden: {error}"
+    }
+  },
+  "issues": {
+    "missing_security_scope": {
+      "title": "Repo Radar kann die Sicherheitswarnungen für {account} nicht lesen",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Sicherheitswarnungen für {account}",
+            "description": "Das Token von {account} hat keinen Zugriff auf Warnungen von Dependabot, Code-Scanning oder Secret-Scanning, deshalb wurde der Sensor „Offene Sicherheitswarnungen“ entfernt. Wähle, was du möchtest:\n\n- **Token verwenden, das Sicherheitswarnungen lesen kann.** Ein klassisches Token braucht `security_events` (oder `repo` für private Repositorys). Beide erlauben auch das Schreiben, weil GitHub keine Variante nur zum Lesen anbietet. Bei einem fein abgestuften Token müssen *Dependabot alerts*, *Code scanning alerts* und *Secret scanning alerts* auf **Read-only** stehen. Du kannst die Berechtigung unter {token_url} beim aktuellen klassischen Token ergänzen und dasselbe Token noch einmal eingeben.\n- **Sicherheitswarnungen nicht beobachten.** Die Kategorie *Sicherheitswarnungen* wird für dieses Konto ausgeschaltet: kein Sensor, keine Abfragen von Warnungen und kein Reparaturhinweis. In den Optionen kannst du sie jederzeit wieder einschalten.",
+            "menu_options": {
+              "new_token": "Token verwenden, das Sicherheitswarnungen lesen kann",
+              "stop_following": "Sicherheitswarnungen nicht beobachten"
+            }
+          },
+          "new_token": {
+            "title": "Token mit Zugriff auf Sicherheitswarnungen",
+            "description": "Füge ein Token von {account} ein, das Sicherheitswarnungen lesen kann: ein klassisches Token mit `security_events` oder `repo` oder ein fein abgestuftes Token, bei dem die drei Berechtigungen mit *alerts* auf **Read-only** stehen. Erstellen oder bearbeiten kannst du es unter {token_url}. Der Sensor erscheint nach der nächsten vollständigen Abfrage wieder.",
+            "data": {
+              "token": "Persönliches Zugriffstoken"
+            },
+            "data_description": {
+              "token": "Wird nur in Home Assistant gespeichert und nur zum Lesen verwendet."
+            }
+          }
+        },
+        "error": {
+          "invalid_auth": "GitHub hat das Token abgelehnt.",
+          "cannot_connect": "GitHub ist nicht erreichbar.",
+          "missing_scopes": "Laut GitHub fehlt dem Token eine Berechtigung, um deine Repositorys zu lesen.",
+          "wrong_account": "Dieses Token gehört zu einem anderen Konto.",
+          "no_security_scope": "Dieses klassische Token hat die Berechtigungen {scopes} und kann damit keine Sicherheitswarnungen lesen. Ergänze `security_events` oder `repo`, oder wähle, dass Sicherheitswarnungen nicht beobachtet werden."
+        }
+      }
+    }
+  }
+}
