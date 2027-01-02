@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- German translation.
+
 ## 0.2.3 (2026-12-29)
 
 - A fine-grained token without the account permission *Followers* no longer makes every poll fail. Only the follower

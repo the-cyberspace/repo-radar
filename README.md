@@ -305,8 +305,9 @@ Revoke the token on GitHub if you no longer need it.
 
 ## Languages
 
-The setup, options, entity names, event types, summaries and errors are available in **English** and **Dutch
-(Nederlands)**. Home Assistant picks the language of your user profile; other languages fall back to English.
+The setup, options, entity names, event types, summaries and errors are available in **English**, **Dutch
+(Nederlands)** and **German (Deutsch)**. Home Assistant picks the language of your user profile; other languages
+fall back to English.
 
 Translations are welcome: copy `custom_components/repo_radar/translations/en.json` to
 `<language code>.json`, translate the values (keep keys and placeholders such as `{account}`) and open a pull

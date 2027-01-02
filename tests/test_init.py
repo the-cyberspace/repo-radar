@@ -13,6 +13,7 @@ from unittest.mock import patch
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant.components.diagnostics import (
     get_diagnostics_for_config_entry,
@@ -219,17 +220,18 @@ def flatten(data: Any, prefix: str = "") -> dict[str, str]:
     return out
 
 
-def test_translations() -> None:
+@pytest.mark.parametrize("language", ["de", "nl"])
+def test_translations(language: str) -> None:
     """Same keys, same placeholders; every entity has an icon."""
     strings = json.loads((COMP / "strings.json").read_text())
     en = json.loads((COMP / "translations" / "en.json").read_text())
-    nl = json.loads((COMP / "translations" / "nl.json").read_text())
+    other = json.loads((COMP / "translations" / f"{language}.json").read_text())
     assert strings == en
-    flat_en, flat_nl = flatten(en), flatten(nl)
-    assert flat_en.keys() == flat_nl.keys()
+    flat_en, flat_other = flatten(en), flatten(other)
+    assert flat_en.keys() == flat_other.keys()
     for key, text in flat_en.items():
         assert set(re.findall(r"{\w+}", text)) == set(
-            re.findall(r"{\w+}", flat_nl[key])
+            re.findall(r"{\w+}", flat_other[key])
         ), key
     icons = json.loads((COMP / "icons.json").read_text())["entity"]
     for platform, entities in strings["entity"].items():
